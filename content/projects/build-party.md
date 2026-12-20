@@ -8,6 +8,7 @@ imageAspect: "16 / 10"
 detailMedia: "/images/build-party-detail.jpg"
 detailAspect: "1800 / 1126"
 liveUrl: "https://build-party.vercel.app"
+winner: true
 githubUrl: "https://github.com/mikelord007/build-party"
 ---
 
