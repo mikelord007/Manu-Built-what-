@@ -54,6 +54,12 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
           )}
         </h2>
         {goal.why && <p className="font-mono text-sm text-(--muted) mt-2 max-w-lg">{goal.why}</p>}
+        {goal.slug === 'half-marathon' && (
+          <p className="font-mono text-xs text-(--fg) mt-3">
+            <strong>Completed</strong> <time dateTime="2026-12-20">Dec 20, 2026</time>
+            {' · Times Internet Half Marathon, Bengaluru'}
+          </p>
+        )}
       </div>
 
       <div className="max-w-xl mt-6">
