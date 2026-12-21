@@ -1,6 +1,3 @@
-'use client'
-
-import { useRef } from 'react'
 import type { GoalMeta } from '@/lib/goals'
 import WeeklyRunChart from './WeeklyRunChart'
 import { formatCalendarDate } from '@/lib/calendar'
@@ -37,39 +34,6 @@ function ProgressBar({
   )
 }
 
-function HalfMarathonRecap() {
-  const dialog = useRef<HTMLDialogElement>(null)
-
-  return (
-    <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-controls="half-marathon-recap"
-        className="cursor-pointer font-bold underline underline-offset-2 hover:no-underline"
-        onClick={() => dialog.current?.showModal()}
-      >
-        Completed
-      </button>
-      <dialog
-        ref={dialog}
-        id="half-marathon-recap"
-        aria-labelledby="half-marathon-recap-title"
-        className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-auto border border-(--border) bg-(--bg) p-5 text-(--fg) backdrop:bg-black/55 sm:p-7"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <h3 id="half-marathon-recap-title" className="font-mono text-lg font-bold">My first half marathon</h3>
-          <button type="button" onClick={() => dialog.current?.close()} className="shrink-0 cursor-pointer underline underline-offset-2">Close</button>
-        </div>
-        <p className="mt-3 leading-6">Times Internet Half Marathon, Bengaluru · <time dateTime="2026-12-20">Dec 20, 2026</time></p>
-        <p className="mt-2 leading-6">I crossed the finish line, then kept running until my tracker hit 21.1 km.</p>
-        <a href="https://strava.app.link/BAbcXlEW28b" target="_blank" rel="noopener noreferrer" className="mt-4 inline-block font-bold underline underline-offset-2">Open activity in Strava ↗</a>
-        <p className="mt-2 text-(--muted)">Strava asks visitors to sign in for the map, splits, photos, and videos.</p>
-      </dialog>
-    </>
-  )
-}
-
 export default function GoalCard({ goal, index }: { goal: GoalMeta; index: number }) {
   const number = String(index + 1).padStart(2, '0')
 
@@ -91,10 +55,17 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
         </h2>
         {goal.why && <p className="font-mono text-sm text-(--muted) mt-2 max-w-lg">{goal.why}</p>}
         {goal.slug === 'half-marathon' && (
-          <div className="font-mono text-xs text-(--fg) mt-3">
-            <HalfMarathonRecap /> <time dateTime="2026-12-20">Dec 20, 2026</time>
-            {' · Times Internet Half Marathon, Bengaluru'}
-          </div>
+          <p className="font-mono text-xs text-(--fg) mt-3">
+            <a
+              href="https://www.strava.com/activities/21404673135"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2"
+            >
+              <strong>Completed</strong> <time dateTime="2026-12-20">Dec 20, 2026</time>
+              {' · Times Internet Half Marathon, Bengaluru'}
+            </a>
+          </p>
         )}
         {goal.slug === 'win-hackathons' && (
           <p className="font-mono text-xs text-(--fg) mt-3">
