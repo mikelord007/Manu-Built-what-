@@ -136,5 +136,5 @@ export function getAllGoals(year: number, archive: boolean) {
     return { ...base, progress: entry.progress ?? 0 }
   }
 
-  return entries.map(entry => ({ slug: entry.slug, title: entry.title, goal: resolveGoal(entry) }))
+  return Promise.all(entries.map(resolveGoal))
 }

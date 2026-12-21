@@ -1,14 +1,14 @@
-import { Suspense } from 'react'
+import { cacheLife } from 'next/cache'
 import Link from 'next/link'
-import { getAllGoals, type GoalMeta } from '@/lib/goals'
+import { getAllGoals } from '@/lib/goals'
 import GoalCard from '@/components/GoalCard'
 
-async function LoadedGoal({ goal, index }: { goal: Promise<GoalMeta>; index: number }) {
-  return <GoalCard goal={await goal} index={index} />
-}
-
-export default function GoalsView({ year, archive = false }: { year: number; archive?: boolean }) {
-  const goals = getAllGoals(year, archive)
+export default async function GoalsView({ year, archive = false }: { year: number; archive?: boolean }) {
+  'use cache'
+  const goals = await getAllGoals(year, archive)
+  // Serve the complete last render while refreshing slow integrations.
+  const retry = goals.some(goal => goal.dataStale || (goal.progress === null && !goal.half))
+  cacheLife({ stale: 30, revalidate: retry ? 30 : 300, expire: 86400 * 30 })
 
   return (
     <main className="min-h-screen flex flex-col items-center">
@@ -37,15 +37,8 @@ export default function GoalsView({ year, archive = false }: { year: number; arc
           <p className="font-mono text-sm text-(--muted)">nothing set yet.</p>
         ) : (
           <div className="flex flex-col gap-6">
-            {goals.map(({ slug, title, goal }, i) => (
-              <Suspense key={slug} fallback={
-                <div className="border border-(--border) p-6 sm:p-8 font-mono">
-                  <h2 className="font-black text-3xl sm:text-4xl tracking-tight">{title}</h2>
-                  <p className="mt-6 text-xs text-(--muted)">Loading progress...</p>
-                </div>
-              }>
-                <LoadedGoal goal={goal} index={i} />
-              </Suspense>
+            {goals.map((goal, i) => (
+              <GoalCard key={goal.slug} goal={goal} index={i} />
             ))}
           </div>
         )}

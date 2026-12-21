@@ -1,4 +1,6 @@
 import { test } from 'node:test'
+import { NextRequest } from 'next/server'
+import { proxy } from '../src/proxy'
 import assert from 'node:assert/strict'
 import { goalsYear } from '../src/lib/calendar'
 import { computeRunStats } from '../src/lib/whoop'
@@ -18,6 +20,15 @@ function run(time: number, minutes: number, km = 10) {
 test('the new goals start at midnight in India', () => {
   assert.equal(goalsYear(new Date(midnight - 1)), 2026)
   assert.equal(goalsYear(new Date(midnight)), 2027)
+})
+
+test('the public goals URL selects the cached page at midnight and blocks early access', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: midnight - 1 })
+  const request = (path: string) => proxy(new NextRequest('https://example.org' + path))
+  assert.equal(request('/goals').headers.get('x-middleware-next'), '1')
+  assert.equal(request('/goals/2027').headers.get('location'), 'https://example.org/goals')
+  t.mock.timers.tick(1)
+  assert.equal(request('/goals').headers.get('x-middleware-rewrite'), 'https://example.org/goals/2027')
 })
 
 test('December form carries over but yearly mileage and finishes do not', () => {

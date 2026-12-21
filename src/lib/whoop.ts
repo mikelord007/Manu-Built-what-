@@ -307,8 +307,8 @@ async function fetchLive(year: number): Promise<WhoopRunStats | null> {
 }
 
 export async function fetchWhoopRunStats(year: number): Promise<WhoopResult> {
-  // A local preview can show current form before the new training year starts.
-  if (process.env.NODE_ENV === 'development' && Date.now() < yearStartMs(year)) {
+  // Prerender next year using current form without counting this year's miles.
+  if (Date.now() < yearStartMs(year)) {
     const saved = await getLastGoodStats(year - 1).catch(() => null)
     const previous = saved?.half.weekly.length ? saved : (await cachedRunStats(year - 1)).stats
     const stats = computeRunStats([], year, Date.now())
