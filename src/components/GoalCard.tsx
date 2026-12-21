@@ -60,7 +60,9 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
               href="https://www.strava.com/activities/21404673135"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2"
+              className="underline underline-offset-2 hover:no-underline"
+              data-cuelume-hover="tick"
+              data-cuelume-toggle
             >
               <strong>Completed</strong> <time dateTime="2026-12-20">Dec 20, 2026</time>
               {' · Times Internet Half Marathon, Bengaluru'}
