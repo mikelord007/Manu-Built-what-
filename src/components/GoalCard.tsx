@@ -60,6 +60,11 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
             {' · Times Internet Half Marathon, Bengaluru'}
           </p>
         )}
+        {goal.slug === 'win-hackathons' && (
+          <p className="font-mono text-xs text-(--fg) mt-3">
+            <strong>Completed</strong> {' · Build Party was win #3'}
+          </p>
+        )}
       </div>
 
       <div className="max-w-xl mt-6">
