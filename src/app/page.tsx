@@ -35,9 +35,7 @@ export default async function Home() {
           </h1>
           <p className="font-mono text-xs mt-10 sm:mt-14 tracking-widest uppercase text-(--muted)">2026</p>
           <p className="font-mono text-sm leading-7 sm:max-w-[85%] mt-3">
-            Hi, I&apos;m Manu. I lowkey like building stuff &amp; have been doing it before the ai coding overlords took over.
-            <br />
-            Rn I&apos;m more focused on distribution after building got cheap.
+            Hi, I&apos;m Manu. I lowkey like building stuff &amp; have been doing it before the AI overloads took over.
             <br />
             Check out my projects, I&apos;ll try to keep them updated.
           </p>
