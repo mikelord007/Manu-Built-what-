@@ -1,3 +1,6 @@
+import { Suspense } from 'react'
+import { connection } from 'next/server'
+import { goalsYear } from '@/lib/calendar'
 import Link from 'next/link'
 import { getAllProjects, getRecentProjectCutoff, isRecentProject } from '@/lib/projects'
 import ProjectsFilter from '@/components/ProjectsFilter'
@@ -10,6 +13,11 @@ export const metadata: Metadata = buildMetadata({
   path: '/',
   isHome: true,
 })
+
+async function Year() {
+  await connection()
+  return goalsYear(new Date())
+}
 
 export default async function Home() {
   const projects = getAllProjects()
@@ -33,7 +41,7 @@ export default async function Home() {
           <h1 className="font-mono font-black text-center text-5xl sm:text-6xl md:text-7xl tracking-tight leading-none">
             Manu Built What?
           </h1>
-          <p className="font-mono text-xs mt-10 sm:mt-14 tracking-widest uppercase text-(--muted)">2026</p>
+          <p className="font-mono text-xs mt-10 sm:mt-14 tracking-widest uppercase text-(--muted)"><Suspense><Year /></Suspense></p>
           <p className="font-mono text-sm leading-7 sm:max-w-[85%] mt-3">
             Hi, I&apos;m Manu. I lowkey like building stuff &amp; have been doing it before the AI overloads took over.
             <br />
@@ -61,7 +69,7 @@ export default async function Home() {
                 data-cuelume-hover="tick"
                 data-cuelume-toggle
               >
-                [ 2026 Goals ]
+                [ <Suspense><Year /></Suspense> Goals ]
               </Link>
               <Link
                 href="/books"

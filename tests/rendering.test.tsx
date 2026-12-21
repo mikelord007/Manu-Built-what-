@@ -50,3 +50,25 @@ test('unavailable progress is distinct from a successful zero count', () => {
   assert.match(empty, /Won: 0 out of 3 hackathons/)
   assert.doesNotMatch(empty, /unavailable/)
 })
+
+test('the 2026 completion messages stay with the archived goals', () => {
+  const render = (slug: string, year: number) => renderToStaticMarkup(
+    <GoalCard goal={{ ...goal, slug, deadline: `${year}-12-31` }} index={0} />
+  )
+  assert.match(render('half-marathon', 2026), /strava.com\/activities\/21404673135/)
+  assert.match(render('win-hackathons', 2026), /Build Party was win #3/)
+  assert.doesNotMatch(render('win-hackathons', 2027), /Completed/)
+})
+
+test('cached weekly pace shows pace, finish and target without a warning icon', () => {
+  const half = { projected: 8100, best: null, weekly: [{ date: '2027-01-12', finish: 8100 }] }
+  const html = renderToStaticMarkup(
+    <GoalCard goal={{ ...goal, slug: 'fast-half', half, target: 135, dataStale: true }} index={0} />
+  )
+  assert.match(html, /Projected pace/)
+  assert.match(html, /Projected finish/)
+  assert.match(html, /2:15:00/)
+  assert.match(html, /Target pace<strong>6:23\/km<\/strong>.*Projected pace.*Projected finish/)
+  assert.match(html, /12 Jan/)
+  assert.doesNotMatch(html, /⚠|Best estimate|faster than/)
+})

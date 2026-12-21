@@ -1,16 +1,16 @@
 import 'server-only'
+import { isInYear } from './calendar'
 import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
-import { getBookData, getReadingGoal, getCurrentYear } from './books'
+import { getBookData, getReadingGoal } from './books'
 import { getHackathonData } from './notion'
 import { getYearlyWins, type HackathonWin } from './notion-model'
 import { fetchWhoopRunStats, type WhoopRunStats } from './whoop'
 
 const goalsDir = path.join(process.cwd(), 'content/goals')
-const indexPath = path.join(goalsDir, 'index.md')
 
-export type GoalSource = 'manual' | 'books' | 'whoop' | 'hackathons'
+export type GoalSource = 'manual' | 'books' | 'whoop' | 'half-pace' | 'hackathons'
 
 export interface GoalMeta {
   slug: string
@@ -29,6 +29,8 @@ export interface GoalMeta {
   // yet (never fetched successfully). `dataStale` is true whenever the
   // live WHOOP call just failed, whether we're showing a cached fallback
   // or the manual number — the goals page uses it to flag "may be off".
+  half?: WhoopRunStats['half'] | null
+  archive?: boolean
   whoop?: WhoopRunStats | null
   // Also marks last-good Notion data when a book/win refresh fails.
   dataStale?: boolean
@@ -57,7 +59,8 @@ interface GoalIndexEntry {
   externalUrl?: string
 }
 
-function readGoalsIndex(): GoalIndexEntry[] {
+function readGoalsIndex(year: number): GoalIndexEntry[] {
+  const indexPath = path.join(goalsDir, year === 2026 ? 'index.md' : '2027.md')
   if (!fs.existsSync(indexPath)) return []
   const { data } = matter(fs.readFileSync(indexPath, 'utf8'))
   const entries = Array.isArray(data.goals) ? data.goals : []
@@ -70,7 +73,7 @@ function readGoalsIndex(): GoalIndexEntry[] {
       title: (entry.title as string) ?? (entry.slug as string),
       why: (entry.why as string) ?? '',
       deadline: (entry.deadline as string) ?? '',
-      source: ['manual', 'books', 'whoop', 'hackathons'].includes(entry.source as string)
+      source: ['manual', 'books', 'whoop', 'half-pace', 'hackathons'].includes(entry.source as string)
         ? (entry.source as GoalSource)
         : 'manual',
       target: typeof entry.target === 'number' ? entry.target : 0,
@@ -84,46 +87,54 @@ function readGoalsIndex(): GoalIndexEntry[] {
     .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
 }
 
-export async function getAllGoals(): Promise<GoalMeta[]> {
-  const entries = readGoalsIndex()
-  return Promise.all(
-    entries.map(async (entry): Promise<GoalMeta> => {
-      const base = {
-        slug: entry.slug,
-        title: entry.title,
-        why: entry.why,
-        deadline: entry.deadline,
-        target: entry.target,
-        unit: entry.unit,
-        progressLabel: entry.progressLabel,
-        ...(entry.externalUrl ? { externalUrl: entry.externalUrl } : {}),
-      }
+export function getAllGoals(year: number, archive: boolean) {
+  const entries = readGoalsIndex(year)
+  const running = entries.some(e => e.source === 'whoop' || e.source === 'half-pace')
+    ? fetchWhoopRunStats(year) : null
+  async function resolveGoal(entry: GoalIndexEntry): Promise<GoalMeta> {
+    const base = {
+      archive,
+      slug: entry.slug,
+      title: entry.title,
+      why: entry.why,
+      deadline: entry.deadline,
+      target: entry.target,
+      unit: entry.unit,
+      progressLabel: entry.progressLabel,
+      ...(entry.externalUrl ? { externalUrl: entry.externalUrl } : {}),
+    }
 
-      if (entry.source === 'books') {
-        const [result, year] = await Promise.all([getBookData(), getCurrentYear()])
-        if (result.data === null) return { ...base, progress: null }
-        return { ...base, ...getReadingGoal(result.data, year), dataStale: result.status === 'stale' }
-      }
+    if (entry.source === 'books') {
+      const result = await getBookData()
+      if (result.data === null) return { ...base, progress: null }
+      return { ...base, ...getReadingGoal(result.data.filter(book => isInYear(book.finishedDate, year)), year), dataStale: result.status === 'stale' }
+    }
 
-      if (entry.source === 'hackathons') {
-        const [result, year] = await Promise.all([getHackathonData(), getCurrentYear()])
-        if (result.data === null) return { ...base, progress: null }
-        const wins = getYearlyWins(result.data, year)
-        return { ...base, progress: wins.length, wins, dataStale: result.status === 'stale' }
-      }
+    if (entry.source === 'hackathons') {
+      const result = await getHackathonData()
+      if (result.data === null) return { ...base, progress: null }
+      const wins = getYearlyWins(result.data, year)
+      return { ...base, progress: wins.length, wins, dataStale: result.status === 'stale' }
+    }
 
-      if (entry.source === 'whoop') {
-        const [{ stats, stale }, currentYear] = await Promise.all([fetchWhoopRunStats(), getCurrentYear()])
-        return {
-          ...base,
-          progress: stats?.longestRun4wkKm ?? entry.manualProgress ?? 0,
-          whoop: stats,
-          dataStale: stale,
-          currentYear,
-        }
+    if (running && (entry.source === 'whoop' || entry.source === 'half-pace')) {
+      const { stats, stale } = await running
+      if (entry.source === 'half-pace') {
+        return { ...base, progress: null, half: stats?.half ?? null, dataStale: stale }
       }
+      return {
+        ...base,
+        progress: (year === 2026 && !archive ? stats?.longestRun4wkKm : stats?.longestRunKm)
+          ?? entry.manualProgress ?? null,
+        progressLabel: archive ? 'Longest run' : base.progressLabel,
+        whoop: stats,
+        dataStale: stale,
+        currentYear: year,
+      }
+    }
 
-      return { ...base, progress: entry.progress ?? 0 }
-    })
-  )
+    return { ...base, progress: entry.progress ?? 0 }
+  }
+
+  return entries.map(entry => ({ slug: entry.slug, title: entry.title, goal: resolveGoal(entry) }))
 }

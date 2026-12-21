@@ -1,3 +1,4 @@
+import HalfPace from './HalfPace'
 import type { GoalMeta } from '@/lib/goals'
 import WeeklyRunChart from './WeeklyRunChart'
 import { formatCalendarDate } from '@/lib/calendar'
@@ -43,18 +44,10 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
         <p className="font-mono text-xs tracking-widest text-(--muted) mb-2">{number}</p>
         <h2 className="font-mono font-black text-3xl sm:text-4xl tracking-tight leading-none flex items-center gap-3">
           {goal.title}
-          {goal.dataStale && (
-            <span
-              className={goal.slug === 'half-marathon' ? 'sr-only' : 'text-amber-500 text-xl shrink-0'}
-              title="Live data unavailable right now, showing a cached number."
-              aria-label="Live data unavailable"
-            >
-              {goal.slug === 'half-marathon' ? 'Showing last synced stats' : '⚠'}
-            </span>
-          )}
+          {goal.dataStale && <span className="sr-only">Showing last synced stats</span>}
         </h2>
         {goal.why && <p className="font-mono text-sm text-(--muted) mt-2 max-w-lg">{goal.why}</p>}
-        {goal.slug === 'half-marathon' && (
+        {goal.slug === 'half-marathon' && goal.deadline.startsWith('2026-') && (
           <p className="font-mono text-xs text-(--fg) mt-3">
             <a
               href="https://www.strava.com/activities/21404673135"
@@ -69,7 +62,7 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
             </a>
           </p>
         )}
-        {goal.slug === 'win-hackathons' && (
+        {goal.slug === 'win-hackathons' && goal.deadline.startsWith('2026-') && (
           <p className="font-mono text-xs text-(--fg) mt-3">
             <strong>Completed</strong> {' · Build Party was win #3'}
           </p>
@@ -77,7 +70,9 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
       </div>
 
       <div className="max-w-xl mt-6">
-        {goal.progress === null ? (
+        {goal.half ? (
+          <HalfPace half={goal.half} target={goal.target} />
+        ) : goal.progress === null ? (
           <p role="status" className="font-mono text-xs text-(--muted)">
             Progress is currently unavailable. Please try again shortly.
           </p>
@@ -92,7 +87,7 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
             <WeeklyRunChart weeklyDistanceKm={goal.whoop.weeklyDistanceKm} year={goal.currentYear} />
             <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-[10px] text-(--muted)">
               <span>{goal.whoop.streakWeeks} week{goal.whoop.streakWeeks === 1 ? '' : 's'} streak</span>
-              <span>{formatNumber(goal.whoop.totalDistanceYearKm)} km this year</span>
+              <span>{formatNumber(goal.whoop.totalDistanceYearKm)} km {goal.archive ? `in ${goal.currentYear}` : 'this year'}</span>
               {goal.whoop.mostRecentRun && (
                 <span>
                   Last run {formatGoalDate(goal.whoop.mostRecentRun.date)}, {formatNumber(goal.whoop.mostRecentRun.distanceKm)} km

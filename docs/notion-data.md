@@ -3,7 +3,7 @@
 Notion is the only editable source for the book catalogue and hackathon win log.
 `content/books/` is a historical backup and is never read by the website. Annual
 targets, descriptions, ordering, and unrelated manual goals remain in
-`content/goals/index.md`. WHOOP is unchanged. Project listings, articles, and
+`content/goals/index.md` (2026) and `content/goals/2027.md` (2027). Project listings, articles, and
 assets still use `content/projects/` and have no Notion dependency.
 
 ## Server configuration
@@ -66,7 +66,7 @@ only Completed books with Finish Date in the current calendar year count.
 Date-only values never shift with server/browser timezone. For a date with a
 time, the calendar date written in Notion is used, not its UTC-converted day.
 The current year follows Asia/Kolkata and refreshes on the same five-minute cadence.
-The goals page also shows the latest dated completed book, even from another year.
+The goals page switches at midnight in India on January 1, 2027. Each goals page shows the latest book finished in its own year.
 
 ## Editing wins
 

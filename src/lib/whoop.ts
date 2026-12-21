@@ -1,7 +1,10 @@
+import { HALF_KM } from './running'
 import { cacheLife } from 'next/cache'
 
 export interface WhoopRunStats {
   longestRun4wkKm: number
+  longestRunKm: number
+  half: HalfStats
   totalDistanceYearKm: number
   mostRecentRun: { date: string; distanceKm: number } | null
   streakWeeks: number
@@ -12,8 +15,7 @@ export interface WhoopRunStats {
 
 // `stale: true` means this isn't a live read — either the last successfully
 // fetched stats (served because the live call just failed) or, when there's
-// no prior success to fall back to, none of it. The goals page uses this to
-// show a "data may be off" warning without hiding the numbers it does have.
+// no prior success to fall back to, none of it.
 export interface WhoopResult {
   stats: WhoopRunStats | null
   stale: boolean
@@ -22,12 +24,15 @@ export interface WhoopResult {
 interface WhoopWorkout {
   sport_name: string
   start: string
+  end?: string
   score?: { distance_meter?: number } | null
 }
 
 const FOUR_WEEKS_MS = 28 * 24 * 60 * 60 * 1000
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
-const MAX_PAGES = 20
+const HISTORY_WEEKS = 12
+const HISTORY_MS = (HISTORY_WEEKS - 1) * WEEK_MS + FOUR_WEEKS_MS
+const MAX_PAGES = 60
 
 const REFRESH_TOKEN_KEY = 'whoop:refresh_token'
 const LAST_GOOD_STATS_KEY = 'whoop:last_good_stats'
@@ -46,11 +51,12 @@ async function redisSet(key: string, value: string): Promise<void> {
   const url = process.env.UPSTASH_REDIS_REST_URL
   const token = process.env.UPSTASH_REDIS_REST_TOKEN
   if (!url || !token) return
-  await fetch(`${url}/set/${key}`, {
+  const res = await fetch(`${url}/set/${key}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
     body: value,
   })
+  if (!res.ok) throw new Error('WHOOP cache write failed')
 }
 
 // WHOOP rotates its refresh token on every use (the old one is invalidated
@@ -75,6 +81,8 @@ function isValidStats(value: unknown): value is WhoopRunStats {
   if (!value || typeof value !== 'object') return false
   const v = value as Record<string, unknown>
   return (
+    typeof v.longestRunKm === 'number' &&
+    !!v.half && typeof v.half === 'object' &&
     typeof v.longestRun4wkKm === 'number' &&
     typeof v.totalDistanceYearKm === 'number' &&
     typeof v.streakWeeks === 'number' &&
@@ -83,19 +91,30 @@ function isValidStats(value: unknown): value is WhoopRunStats {
   )
 }
 
-async function getLastGoodStats(): Promise<WhoopRunStats | null> {
-  const raw = await redisGet(LAST_GOOD_STATS_KEY)
+async function getLastGoodStats(year: number): Promise<WhoopRunStats | null> {
+  const raw = await redisGet(`${LAST_GOOD_STATS_KEY}:${year}`)
+  // The previous deployment stored only 2026 mileage, without a year key.
+  if (!raw && year === 2026) {
+    const legacy = JSON.parse(await redisGet(LAST_GOOD_STATS_KEY) ?? 'null')
+    if (legacy?.mostRecentRun?.date?.startsWith('2026-')) {
+      const stats = { ...legacy, longestRunKm: legacy.longestRun4wkKm, half: { best: null, projected: null, weekly: [] } }
+      if (isValidStats(stats)) return stats
+    }
+  }
   if (!raw) return null
   try {
     const parsed = JSON.parse(raw)
-    return isValidStats(parsed) ? parsed : null
+    if (!isValidStats(parsed)) return null
+    // Retain the last projection from before weekly history was introduced.
+    if (!Array.isArray(parsed.half.weekly)) parsed.half.weekly = []
+    return parsed
   } catch {
     return null
   }
 }
 
-function storeLastGoodStats(stats: WhoopRunStats): Promise<void> {
-  return redisSet(LAST_GOOD_STATS_KEY, JSON.stringify(stats))
+function storeLastGoodStats(year: number, stats: WhoopRunStats): Promise<void> {
+  return redisSet(`${LAST_GOOD_STATS_KEY}:${year}`, JSON.stringify(stats))
 }
 
 // Counts backward from the most recent week bucket (the same buckets the
@@ -113,8 +132,7 @@ function computeStreakWeeks(weeklyDistanceKm: number[]): number {
 }
 
 function computeWeeklyDistanceKm(runs: WhoopWorkout[], yearStart: number, now: number): number[] {
-  const distanceKm = (w: WhoopWorkout) => (w.score?.distance_meter ?? 0) / 1000
-  const weekCount = Math.floor((now - yearStart) / WEEK_MS) + 1
+  const weekCount = Math.max(0, Math.floor((now - yearStart) / WEEK_MS) + 1)
   const weeks = Array<number>(weekCount).fill(0)
   for (const run of runs) {
     const index = Math.floor((new Date(run.start).getTime() - yearStart) / WEEK_MS)
@@ -123,27 +141,73 @@ function computeWeeklyDistanceKm(runs: WhoopWorkout[], yearStart: number, now: n
   return weeks
 }
 
-function computeRunStats(runs: WhoopWorkout[], yearStart: number): WhoopRunStats {
-  const now = Date.now()
-  const distanceKm = (w: WhoopWorkout) => (w.score?.distance_meter ?? 0) / 1000
+export interface HalfStats {
+  projected: number | null
+  weekly: { date: string; finish: number | null }[]
+  best: number | null
+}
+
+function yearStartMs(year: number) {
+  return Date.parse(`${year}-01-01T00:00:00+05:30`)
+}
+
+function distanceKm(run: WhoopWorkout) {
+  return (run.score?.distance_meter ?? 0) / 1000
+}
+
+// Riegel's formula uses elapsed seconds. Keep projections separate from
+// recorded efforts, since WHOOP doesn't provide splits for longer runs.
+function halfStats(workouts: WhoopWorkout[], yearStart: number, now: number): HalfStats {
+  const samples = Array.from({ length: HISTORY_WEEKS }, (_, i) =>
+    now - (HISTORY_WEEKS - 1 - i) * WEEK_MS)
+  const weekly: HalfStats['weekly'] = samples.map(time => ({
+    date: new Date(time).toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' }),
+    finish: null,
+  }))
+  let best: number | null = null
+  for (const run of workouts) {
+    const km = distanceKm(run)
+    const start = Date.parse(run.start)
+    const end = Date.parse(run.end ?? '')
+    if (!(km >= 5 && start < end && end <= now)) continue
+    const seconds = (end - start) / 1000
+    if (start >= yearStart && km >= HALF_KM) {
+      best = Math.min(best ?? Infinity, seconds)
+    }
+    if (now - start > HISTORY_MS || km > 22) continue
+    const finish = seconds * (HALF_KM / km) ** 1.06
+    // Reconstruct the estimate available at each date, excluding later runs.
+    samples.forEach((time, i) => {
+      if (end <= time && time - start <= FOUR_WEEKS_MS) {
+        weekly[i].finish = Math.min(weekly[i].finish ?? Infinity, finish)
+      }
+    })
+  }
+  return { weekly, projected: weekly[weekly.length - 1].finish, best }
+}
+
+export function computeRunStats(workouts: WhoopWorkout[], year: number, timestamp: number): WhoopRunStats {
+  const yearStart = yearStartMs(year)
+  const now = Math.min(timestamp, yearStartMs(year + 1) - 1)
+  const runs = workouts.filter(r => Date.parse(r.start) >= yearStart && Date.parse(r.start) <= now)
   const last4wk = runs.filter(r => now - new Date(r.start).getTime() <= FOUR_WEEKS_MS)
 
   const longestRun4wkKm = last4wk.reduce((max, r) => Math.max(max, distanceKm(r)), 0)
-  // `runs` is already scoped to the current calendar year (see fetchLive),
-  // so summing all of it is the year-to-date total.
   const totalDistanceYearKm = runs.reduce((sum, r) => sum + distanceKm(r), 0)
 
   const mostRecent = [...runs].sort(
     (a, b) => new Date(b.start).getTime() - new Date(a.start).getTime()
   )[0]
   const mostRecentRun = mostRecent
-    ? { date: mostRecent.start.slice(0, 10), distanceKm: distanceKm(mostRecent) }
+    ? { date: new Date(mostRecent.start).toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' }), distanceKm: distanceKm(mostRecent) }
     : null
 
   const weeklyDistanceKm = computeWeeklyDistanceKm(runs, yearStart, now)
 
   return {
     longestRun4wkKm,
+    longestRunKm: runs.reduce((max, run) => Math.max(max, distanceKm(run)), 0),
+    half: halfStats(workouts, yearStart, now),
     totalDistanceYearKm,
     mostRecentRun,
     streakWeeks: computeStreakWeeks(weeklyDistanceKm),
@@ -151,12 +215,13 @@ function computeRunStats(runs: WhoopWorkout[], yearStart: number): WhoopRunStats
   }
 }
 
-async function fetchAllWorkouts(accessToken: string, after: number): Promise<WhoopWorkout[]> {
+async function fetchAllWorkouts(accessToken: string, after: number, until: number): Promise<WhoopWorkout[]> {
   const workouts: WhoopWorkout[] = []
   let nextToken: string | undefined
 
   for (let page = 0; page < MAX_PAGES; page++) {
     const params = new URLSearchParams({
+      end: new Date(until).toISOString(),
       limit: '25',
       start: new Date(after).toISOString(),
       ...(nextToken ? { nextToken } : {}),
@@ -180,58 +245,89 @@ async function fetchAllWorkouts(accessToken: string, after: number): Promise<Who
 // refresh token seeded into Upstash. Returns null on any failure — missing
 // env vars, an invalidated refresh token, a network error — so the caller
 // can fall back to the last known-good stats instead.
-async function fetchLive(): Promise<WhoopRunStats | null> {
+async function refreshAccessToken(): Promise<string | null> {
   const clientId = process.env.WHOOP_CLIENT_ID
   const clientSecret = process.env.WHOOP_CLIENT_SECRET
   if (!clientId || !clientSecret) return null
 
+  const refreshToken = await getStoredRefreshToken()
+  if (!refreshToken) return null
+
+  const tokenRes = await fetch('https://api.prod.whoop.com/oauth/oauth2/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: refreshToken,
+      client_id: clientId,
+      client_secret: clientSecret,
+      scope: 'offline',
+    }),
+  })
+  if (!tokenRes.ok) return null
+  const tokenData = await tokenRes.json()
+  const accessToken = tokenData?.access_token
+  const newRefreshToken = tokenData?.refresh_token
+  if (typeof accessToken !== 'string' || typeof newRefreshToken !== 'string') return null
+
+  // Persist the rotated token before doing anything else with the access
+  // token, so a failure fetching workouts below never strands us with an
+  // already-invalidated refresh token.
+  await storeRefreshToken(newRefreshToken)
+
+  return accessToken
+}
+
+// A request for the archive can overlap a request for the active year.
+// Share one token rotation so the second read doesn't invalidate the first.
+let pendingToken: Promise<string | null> | undefined
+async function getAccessToken() {
+  'use cache'
+  cacheLife({ stale: 0, revalidate: 600, expire: 900 })
+  pendingToken ??= refreshAccessToken().finally(() => { pendingToken = undefined })
+  return pendingToken
+}
+
+async function fetchLive(year: number): Promise<WhoopRunStats | null> {
   try {
-    const refreshToken = await getStoredRefreshToken()
-    if (!refreshToken) return null
-
-    const tokenRes = await fetch('https://api.prod.whoop.com/oauth/oauth2/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        grant_type: 'refresh_token',
-        refresh_token: refreshToken,
-        client_id: clientId,
-        client_secret: clientSecret,
-        scope: 'offline',
-      }),
-    })
-    if (!tokenRes.ok) return null
-    const tokenData = await tokenRes.json()
-    const accessToken = tokenData?.access_token
-    const newRefreshToken = tokenData?.refresh_token
-    if (typeof accessToken !== 'string' || typeof newRefreshToken !== 'string') return null
-
-    // Persist the rotated token before doing anything else with the access
-    // token, so a failure fetching workouts below never strands us with an
-    // already-invalidated refresh token.
-    await storeRefreshToken(newRefreshToken)
-
-    const yearStart = new Date(new Date().getFullYear(), 0, 1).getTime()
-    const workouts = await fetchAllWorkouts(accessToken, yearStart)
+    const accessToken = await getAccessToken()
+    if (!accessToken) return null
+    const now = Date.now()
+    const until = Math.min(now, yearStartMs(year + 1))
+    // At New Year, December training still informs the projection.
+    const after = Math.min(yearStartMs(year), until - HISTORY_MS)
+    const workouts = await fetchAllWorkouts(accessToken, after, until)
     const runs = workouts.filter(w => w.sport_name === 'running')
 
-    return computeRunStats(runs, yearStart)
+    return computeRunStats(runs, year, now)
   } catch (error) {
     console.warn('Failed to fetch WHOOP run stats', error)
     return null
   }
 }
 
-export async function fetchWhoopRunStats(): Promise<WhoopResult> {
+export async function fetchWhoopRunStats(year: number): Promise<WhoopResult> {
+  // A local preview can show current form before the new training year starts.
+  if (process.env.NODE_ENV === 'development' && Date.now() < yearStartMs(year)) {
+    const saved = await getLastGoodStats(year - 1).catch(() => null)
+    const previous = saved?.half.weekly.length ? saved : (await cachedRunStats(year - 1)).stats
+    const stats = computeRunStats([], year, Date.now())
+    if (previous) stats.half = { ...previous.half, best: null }
+    return { stats, stale: true }
+  }
+  return cachedRunStats(year)
+}
+
+async function cachedRunStats(year: number): Promise<WhoopResult> {
   'use cache'
   cacheLife('hours')
-
-  const live = await fetchLive()
+  const live = await fetchLive(year)
   if (live) {
-    await storeLastGoodStats(live)
+    await storeLastGoodStats(year, live).catch(() => console.warn('Unable to save WHOOP stats'))
     return { stats: live, stale: false }
   }
 
-  const lastGood = await getLastGoodStats()
+  cacheLife({ stale: 30, revalidate: 300, expire: 600 })
+  const lastGood = await getLastGoodStats(year).catch(() => null)
   return { stats: lastGood, stale: true }
 }

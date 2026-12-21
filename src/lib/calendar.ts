@@ -21,3 +21,8 @@ export function formatCalendarDate(date: string, long = false): string {
     ...(long ? { day: 'numeric', month: 'short', year: 'numeric' } as const : {}),
   }).format(new Date(`${day}T00:00:00Z`))
 }
+
+export function goalsYear(date: Date): number {
+  const year = Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Kolkata' }).format(date))
+  return year >= 2027 ? 2027 : 2026
+}

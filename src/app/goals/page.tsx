@@ -1,49 +1,27 @@
-import Link from 'next/link'
-import type { Metadata } from 'next'
-import { getAllGoals } from '@/lib/goals'
-import GoalCard from '@/components/GoalCard'
+import { Suspense } from 'react'
+import { connection } from 'next/server'
+import GoalsView from '@/components/GoalsView'
+import { goalsYear } from '@/lib/calendar'
 import { buildMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = buildMetadata({
+export const metadata = buildMetadata({
   title: 'Goals',
-  description: "Manu's 2026 goals and live progress toward them.",
+  description: "Manu's annual goals and live progress toward them.",
   path: '/goals',
 })
 
-export default async function GoalsPage() {
-  const goals = await getAllGoals()
+type GoalsProps = { searchParams: Promise<{ preview?: string | string[] }> }
 
+async function CurrentGoals({ searchParams }: GoalsProps) {
+  await connection()
+  const preview = process.env.NODE_ENV === 'development' && (await searchParams).preview === '2027'
+  return <GoalsView year={preview ? 2027 : goalsYear(new Date())} />
+}
+
+export default function GoalsPage(props: GoalsProps) {
   return (
-    <main className="min-h-screen flex flex-col items-center">
-      <div className="w-full max-w-5xl px-4 sm:px-6 pt-16 pb-24">
-        <Link
-          href="/"
-          className="font-mono text-xs tracking-widest uppercase underline mb-10 block text-(--muted) hover:text-(--fg)"
-          data-cuelume-hover="tick"
-          data-cuelume-toggle
-        >
-          ← back
-        </Link>
-
-        <header className="mb-16">
-          <h1 className="font-mono font-black text-4xl sm:text-5xl tracking-tight leading-none mb-2">
-            2026 Goals
-          </h1>
-          <p className="font-mono text-sm text-(--muted)">
-            what I&apos;m chasing this year, and how it&apos;s going.
-          </p>
-        </header>
-
-        {goals.length === 0 ? (
-          <p className="font-mono text-sm text-(--muted)">nothing set yet.</p>
-        ) : (
-          <div className="flex flex-col gap-6">
-            {goals.map((goal, i) => (
-              <GoalCard key={goal.slug} goal={goal} index={i} />
-            ))}
-          </div>
-        )}
-      </div>
-    </main>
+    <Suspense fallback={<p className="p-8 font-mono text-sm">Loading goals...</p>}>
+      <CurrentGoals {...props} />
+    </Suspense>
   )
 }
