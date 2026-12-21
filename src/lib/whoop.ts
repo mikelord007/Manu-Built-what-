@@ -164,14 +164,16 @@ async function fetchAllWorkouts(accessToken: string, after: number): Promise<Who
     const res = await fetch(`https://api.prod.whoop.com/developer/v2/activity/workout?${params}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     })
-    if (!res.ok) break
+    // Do not publish or cache partial history: it undercounts weekly totals and streaks.
+    if (!res.ok) throw new Error(`WHOOP workout page failed (HTTP ${res.status})`)
     const data = await res.json()
-    workouts.push(...(Array.isArray(data?.records) ? data.records : []))
-    nextToken = data?.next_token || undefined
-    if (!nextToken) break
+    if (!Array.isArray(data?.records)) throw new Error('Invalid WHOOP workout page')
+    workouts.push(...data.records)
+    nextToken = data.next_token || undefined
+    if (!nextToken) return workouts
   }
 
-  return workouts
+  throw new Error('WHOOP workout pagination did not finish')
 }
 
 // The live path. Requires WHOOP_CLIENT_ID / WHOOP_CLIENT_SECRET plus a
