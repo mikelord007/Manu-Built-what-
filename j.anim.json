@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stage": {
+    "width": 1080,
+    "height": 470,
+    "fps": 25
+  },
+  "parts": {
+    "box": {
+      "type": "node",
+      "label": "First part",
+      "x": 420,
+      "y": 180,
+      "w": 240,
+      "h": 110
+    }
+  },
+  "steps": [
+    {
+      "id": "start",
+      "duration": 800,
+      "caption": "The scene begins.",
+      "set": {
+        "box": {
+          "state": "idle"
+        }
+      }
+    },
+    {
+      "id": "highlight",
+      "duration": 1000,
+      "caption": "The part becomes active.",
+      "set": {
+        "box": {
+          "state": "active",
+          "tone": "accent"
+        }
+      }
+    }
+  ]
+}
