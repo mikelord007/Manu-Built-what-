@@ -45,11 +45,11 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
           {goal.title}
           {goal.dataStale && (
             <span
-              className="text-amber-500 text-xl shrink-0"
+              className={goal.slug === 'half-marathon' ? 'sr-only' : 'text-amber-500 text-xl shrink-0'}
               title="Live data unavailable right now, showing a cached number."
               aria-label="Live data unavailable"
             >
-              ⚠
+              {goal.slug === 'half-marathon' ? 'Showing last synced stats' : '⚠'}
             </span>
           )}
         </h2>
