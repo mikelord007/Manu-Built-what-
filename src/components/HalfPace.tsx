@@ -33,10 +33,10 @@ export default function HalfPace({ half, target }: { half: HalfStats; target: nu
 
   return (
     <div className="font-mono text-xs text-(--muted-strong) tabular-nums">
-      <div className="grid grid-cols-3 items-end gap-x-2 sm:flex sm:gap-x-10 [&_strong]:block [&_strong]:text-base sm:[&_strong]:text-xl [&_strong]:text-(--fg)" aria-live="polite">
-        <p>Target pace<strong>{duration(targetPace)}/km</strong></p>
-        <p>Projected pace<strong>{finish === null ? '—' : duration(finish / HALF_KM) + '/km'}</strong></p>
-        <p>Projected finish<strong>{finish === null ? '—' : duration(finish)}</strong></p>
+      <div className="grid grid-cols-3 items-end gap-x-1 sm:flex sm:gap-x-10 [&_strong]:block [&_strong]:text-sm min-[375px]:[&_strong]:text-base sm:[&_strong]:text-xl [&_strong]:text-(--fg)" aria-live="polite">
+        <p className="max-sm:max-w-[9ch]">Target pace<strong>{duration(targetPace)}/km</strong></p>
+        <p className="max-sm:max-w-[9ch]">Projected pace<strong>{finish === null ? '—' : duration(finish / HALF_KM) + '/km'}</strong></p>
+        <p className="max-sm:max-w-[9ch]">Projected finish<strong>{finish === null ? '—' : duration(finish)}</strong></p>
       </div>
       {paces.length > 0 && (
         <figure className="mt-7">

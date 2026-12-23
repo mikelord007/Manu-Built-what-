@@ -19,7 +19,7 @@ export default function LikesFilter({ items }: { items: LikeItem[] }) {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2 mb-10">
+      <div className="flex flex-wrap gap-1 sm:gap-2 max-sm:mb-4 mb-10">
         {FILTERS.map(f => (
           <button
             key={f.key}
@@ -27,7 +27,7 @@ export default function LikesFilter({ items }: { items: LikeItem[] }) {
             onClick={() => setFilter(f.key)}
             aria-pressed={filter === f.key}
             data-cuelume-toggle
-            className={`font-mono text-xs tracking-widest uppercase border px-3 py-1 transition-colors ${
+            className={`flex-auto sm:flex-none font-mono text-xs sm:tracking-widest sm:uppercase border px-1 sm:px-3 min-h-10 sm:min-h-8 py-1 transition-colors ${
               filter === f.key
                 ? 'bg-(--fg) text-(--bg) border-(--fg)'
                 : 'bg-(--bg) text-(--fg) border-(--border) hover:bg-(--fg) hover:text-(--bg)'

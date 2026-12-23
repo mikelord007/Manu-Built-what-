@@ -35,15 +35,15 @@ export default async function BooksPage() {
       <div className="w-full max-w-5xl px-4 sm:px-6 pt-16 pb-24">
         <Link
           href="/"
-          className="font-mono text-xs tracking-widest uppercase underline mb-10 block text-(--muted) hover:text-(--fg)"
+          className="font-mono text-xs tracking-widest uppercase underline mb-6 sm:mb-10 block w-fit py-2 text-(--muted) hover:text-(--fg)"
           data-cuelume-hover="tick"
           data-cuelume-toggle
         >
           ← back
         </Link>
 
-        <header className="mb-16">
-          <h1 className="font-mono font-black text-4xl sm:text-5xl tracking-tight leading-none mb-2">
+        <header className="mb-10 sm:mb-16">
+          <h1 className="font-mono font-black text-[clamp(1.75rem,8.5vw,2.25rem)] sm:text-5xl tracking-tight leading-none mb-2">
             Books
           </h1>
           <p className="font-mono text-sm text-(--muted)">
@@ -66,14 +66,14 @@ export default async function BooksPage() {
             )}
             <BookStats stats={stats} favoriteQuote={favoriteQuote} />
 
-            <section className="mb-16">
+            <section className="mb-10 sm:mb-16">
               <h2 className="font-mono text-xs tracking-widest uppercase text-(--muted) mb-4">
                 Currently Reading
               </h2>
               {currentlyReading.length === 0 ? (
                 <p className="font-mono text-sm text-(--muted)">nothing in progress right now.</p>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                   {currentlyReading.map((book, i) => (
                     <ReadingCard key={book.id} book={book} priority={i === 0} />
                   ))}
@@ -81,7 +81,7 @@ export default async function BooksPage() {
               )}
             </section>
 
-            <section className="mb-16">
+            <section className="mb-10 sm:mb-16">
               <h2 className="font-mono text-xs tracking-widest uppercase text-(--muted) mb-4">
                 Completed
               </h2>
@@ -90,7 +90,7 @@ export default async function BooksPage() {
                   nothing finished yet, first one&apos;s still in progress.
                 </p>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 min-[500px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                   {completedBooks.map(book => (
                     <BookCard key={book.id} book={book} />
                   ))}
@@ -105,7 +105,7 @@ export default async function BooksPage() {
               {upcomingReads.length === 0 ? (
                 <p className="font-mono text-sm text-(--muted)">nothing queued yet.</p>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                   {upcomingReads.map(book => (
                     <ReadingCard key={book.id} book={book} />
                   ))}

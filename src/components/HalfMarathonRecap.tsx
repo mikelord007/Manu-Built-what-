@@ -15,6 +15,7 @@ const media = [
 
 function RaceCollage() {
   const viewer = useRef<HTMLDialogElement>(null)
+  const swipe = useRef<{ x: number; y: number } | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
   const item = selected === null ? null : media[selected]
 
@@ -64,18 +65,37 @@ function RaceCollage() {
         }}
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}
         onClose={() => setSelected(null)}>
-        <div className="flex h-16 items-center justify-between gap-4 px-4 text-xs">
+        <div className="flex min-h-16 items-center justify-between gap-3 px-4 text-xs">
           <span aria-live="polite">{item?.caption}</span>
-          <button type="button" className="shrink-0 cursor-pointer underline" onClick={() => viewer.current?.close()}>Close ×</button>
+          <button type="button" className="min-h-11 shrink-0 cursor-pointer underline" onClick={() => viewer.current?.close()}>Close ×</button>
         </div>
-        {item && (item.video ? (
-          <video key={item.id} src={`${folder}/${item.id}.mp4`} poster={`${folder}/${item.id}.webp`} aria-label={item.alt}
-            className="h-[calc(96dvh-7.5rem)] w-full object-contain" autoPlay playsInline controls />
-        ) : (
-          <Image src={`${folder}/${item.id}.webp`} alt={item.alt} unoptimized
-            width={item.id === 'strava' ? 1240 : 1600} height={item.id === 'strava' ? 1800 : 900}
-            className="h-[calc(96dvh-7.5rem)] w-full object-contain" />
-        ))}
+        <div className="touch-pan-y touch-pinch-zoom"
+          onTouchStart={event => {
+            swipe.current = null
+            if (event.touches.length !== 1) return
+            const { clientX: x, clientY: y } = event.touches[0]
+            // Leave the native video controls and seek bar alone.
+            if (item?.video && event.currentTarget.getBoundingClientRect().bottom - y < 64) return
+            swipe.current = { x, y }
+          }}
+          onTouchCancel={() => { swipe.current = null }}
+          onTouchEnd={event => {
+            const start = swipe.current
+            swipe.current = null
+            if (!start || event.touches.length) return
+            const dx = event.changedTouches[0].clientX - start.x
+            const dy = event.changedTouches[0].clientY - start.y
+            if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1)
+          }}>
+          {item && (item.video ? (
+            <video key={item.id} src={`${folder}/${item.id}.mp4`} poster={`${folder}/${item.id}.webp`} aria-label={item.alt}
+              className="h-[calc(96dvh-7.5rem)] w-full object-contain" autoPlay playsInline controls />
+          ) : (
+            <Image src={`${folder}/${item.id}.webp`} alt={item.alt} unoptimized
+              width={item.id === 'strava' ? 1240 : 1600} height={item.id === 'strava' ? 1800 : 900}
+              className="h-[calc(96dvh-7.5rem)] w-full object-contain" />
+          ))}
+        </div>
         <div className="flex h-14 items-center justify-center gap-5 text-xs tabular-nums">
           <button type="button" aria-label="Previous photo or video" onClick={() => move(-1)}
             className="size-11 cursor-pointer rounded-full border border-white/40 text-xl hover:bg-white/20">←</button>
@@ -131,7 +151,7 @@ export default function HalfMarathonRecap() {
         {' · Times Internet Half Marathon, Bengaluru'}
       </button>
       <dialog ref={dialog} id="half-marathon-recap" aria-labelledby="recap-title"
-        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto overscroll-contain border border-(--border) bg-(--bg) font-mono text-(--fg) backdrop:bg-black/65"
+        className="m-auto max-h-[94dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto overscroll-contain border border-(--border) bg-(--bg) font-mono text-(--fg) backdrop:bg-black/65"
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}
         onClose={event => {
           if (event.target === event.currentTarget) closeRecap()
@@ -139,14 +159,14 @@ export default function HalfMarathonRecap() {
         <div>
           <div className="sticky top-0 z-20 flex items-center justify-between border-b border-(--border-soft) bg-(--bg) px-5 py-4 sm:px-8">
             <time dateTime="2026-12-20" className="text-xs uppercase tracking-widest">20 Dec 2026</time>
-            <button type="button" onClick={() => dialog.current?.close()} className="cursor-pointer text-xs underline underline-offset-2 hover:no-underline">Close ×</button>
+            <button type="button" onClick={() => dialog.current?.close()} className="-my-3 min-h-11 cursor-pointer text-xs underline underline-offset-2 hover:no-underline">Close ×</button>
           </div>
-          <div className="space-y-5 p-5 sm:p-8">
+          <div className="space-y-5 p-4 sm:p-8">
             <div>
               <h3 id="recap-title" className="text-3xl font-black leading-none tracking-tight sm:text-4xl">Times Internet Half Marathon</h3>
               <p className="mt-2 text-sm text-(--muted-strong)">Bengaluru, India</p>
             </div>
-            <dl className="grid grid-cols-3 gap-2 border-y border-(--border-soft) py-3 text-xs tabular-nums [&_dt]:text-(--muted-strong) [&_dd]:font-bold [&_dd]:text-sm sm:[&_dd]:text-xl">
+            <dl className="flex justify-between gap-2 border-y border-(--border-soft) py-3 text-xs tabular-nums [&_dt]:text-(--muted-strong) [&_dd]:font-bold [&_dd]:text-sm sm:[&_dd]:text-xl">
               <div><dt>Distance</dt><dd>21.22 km</dd></div>
               <div><dt>Pace</dt><dd>8:09/km</dd></div>
               <div><dt>Time</dt><dd>2h 52m</dd></div>

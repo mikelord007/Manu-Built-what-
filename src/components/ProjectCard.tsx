@@ -45,8 +45,8 @@ export default function ProjectCard({
           </div>
         )}
       </div>
-      <div className="p-5 flex flex-1 flex-col gap-1 bg-(--bg) transition-colors group-hover:bg-(--card-hover-bg)">
-        <div className="flex items-baseline justify-between gap-2">
+      <div className="p-5 flex flex-1 flex-col gap-2 bg-(--bg) transition-colors group-hover:bg-(--card-hover-bg)">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-mono font-bold text-sm leading-snug">{project.title}</h2>
           <div className="flex shrink-0 gap-1">
             {project.winner && (
@@ -61,7 +61,7 @@ export default function ProjectCard({
             )}
           </div>
         </div>
-        <p className="font-mono text-xs text-(--muted) group-hover:text-(--card-hover-fg) group-hover:opacity-70">{project.description}</p>
+        <p className="font-mono text-sm leading-relaxed sm:text-xs text-(--muted-strong) group-hover:text-(--card-hover-fg) group-hover:opacity-70">{project.description}</p>
         {project.date && (
           <p className="mt-auto ml-auto font-mono text-[10px] text-(--muted) group-hover:text-(--card-hover-fg) group-hover:opacity-50">
             {formatProjectDate(project.date)}

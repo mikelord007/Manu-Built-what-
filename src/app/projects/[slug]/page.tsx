@@ -131,9 +131,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="w-full max-w-7xl px-4 sm:px-8 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_240px] gap-12 items-start">
-          <article className="w-full max-w-3xl mx-auto lg:col-start-2">
+      <div className="w-full max-w-7xl px-4 sm:px-8 pt-16 pb-12">
+        <div className="grid grid-cols-1 xl:grid-cols-[240px_minmax(0,1fr)_240px] gap-12 items-start">
+          <article className="min-w-0 wrap-anywhere w-full max-w-3xl mx-auto xl:col-start-2">
             <Link
               href="/"
               className="font-mono text-xs tracking-widest uppercase underline mb-10 block text-(--muted) hover:text-(--fg)"
@@ -143,7 +143,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               ← back
             </Link>
 
-            <h1 className="font-mono font-black text-4xl md:text-5xl leading-tight mb-8">
+            <h1 className="font-mono font-black text-3xl sm:text-4xl md:text-5xl leading-tight mb-8">
               {project.title}
             </h1>
 
@@ -215,13 +215,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             )}
 
             <div
-              className="font-mono text-sm leading-7 space-y-4 [&_h2]:font-bold [&_h2]:text-base [&_h2]:tracking-widest [&_h2]:uppercase [&_h2]:mt-10 [&_h2]:mb-2 [&_h2]:scroll-mt-24 [&_ul]:list-disc [&_ul]:ml-5 [&_ul]:space-y-1 [&_li]:leading-7 [&_hr]:border-(--border) [&_hr]:my-8 [&_strong]:font-bold [&_code]:bg-(--code-bg) [&_code]:px-1 [&_code]:rounded-sm"
+              className="font-mono text-sm leading-7 space-y-4 [&_pre]:overflow-x-auto [&_h2]:font-bold [&_h2]:text-base [&_h2]:tracking-widest [&_h2]:uppercase [&_h2]:mt-10 [&_h2]:mb-2 [&_h2]:scroll-mt-24 [&_ul]:list-disc [&_ul]:ml-5 [&_ul]:space-y-1 [&_li]:leading-7 [&_hr]:border-(--border) [&_hr]:my-8 [&_strong]:font-bold [&_code]:bg-(--code-bg) [&_code]:px-1 [&_code]:rounded-sm"
               dangerouslySetInnerHTML={{ __html: htmlWithIds }}
             />
           </article>
 
           {headings.length > 0 && (
-            <aside className="hidden lg:block sticky top-8 lg:col-start-3">
+            <aside className="hidden xl:block sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto xl:col-start-3">
               <p className="font-mono text-xs tracking-widest uppercase text-(--muted) mb-3">On this page</p>
               <nav className="border-l border-(--border-soft) pl-4">
                 <ul className="space-y-2">

@@ -11,3 +11,7 @@ Every route's `metadata` (or `generateMetadata`) export MUST be built with `buil
 - Pass a real `image` (a static png/jpg/svg) when the page/content has one — never a video path (`.mp4`/`.webm`) as `image`; Twitter/OG can't render a video as a card preview.
 - Only the homepage passes `isHome: true`.
 - See `src/app/books/page.tsx` or `src/app/projects/[slug]/page.tsx` for reference usage.
+
+# Responsive UI
+
+For every UI change, verify narrow phones (including 320px), tablets and desktop in a browser. Check text wrapping, horizontal overflow, tap targets and interactive states. Keep touch, keyboard and mouse controls usable.

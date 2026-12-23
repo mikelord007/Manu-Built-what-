@@ -14,7 +14,7 @@ export default function ReadingCard({ book, priority }: { book: BookMeta; priori
             unoptimized={needsUnoptimizedCover(book.cover)}
             alt={book.title}
             fill
-            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
+            sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
             priority={priority}
             className="object-cover grayscale transition-[filter] duration-300 group-hover:grayscale-0"
           />
@@ -26,7 +26,7 @@ export default function ReadingCard({ book, priority }: { book: BookMeta; priori
           </div>
         )}
       </div>
-      <div className="p-4 flex flex-1 flex-col gap-1 bg-(--bg)">
+      <div className="p-3 sm:p-4 wrap-anywhere flex flex-1 flex-col gap-1 bg-(--bg)">
         <h3 className="font-mono font-bold text-sm leading-snug">{book.title}</h3>
         <p className="font-mono text-xs text-(--muted)">{book.author}</p>
         {book.startedDate && (

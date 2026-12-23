@@ -70,7 +70,7 @@ export default function NotFound() {
 
         <p className="font-mono text-xs tracking-widest uppercase text-(--muted) mb-4">// Possible Routes</p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           {ROUTES.map(r => (
             <Link
               key={r.href}

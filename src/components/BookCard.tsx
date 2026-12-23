@@ -27,7 +27,7 @@ export default function BookCard({ book, priority }: { book: BookMeta; priority?
             unoptimized={needsUnoptimizedCover(book.cover)}
             alt={book.title}
             fill
-            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
+            sizes="(max-width: 499px) 100vw, (max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
             priority={priority}
             className="object-cover grayscale transition-[filter] duration-300 group-hover:grayscale-0"
           />
@@ -39,7 +39,7 @@ export default function BookCard({ book, priority }: { book: BookMeta; priority?
           </div>
         )}
       </div>
-      <div className="p-5 flex flex-1 flex-col gap-3 bg-(--bg)">
+      <div className="p-4 sm:p-5 wrap-anywhere flex flex-1 flex-col gap-3 bg-(--bg)">
         <div>
           <h3 className="font-mono font-bold text-sm leading-snug">{book.title}</h3>
           <p className="font-mono text-xs text-(--muted)">{book.author}</p>
@@ -48,7 +48,7 @@ export default function BookCard({ book, priority }: { book: BookMeta; priority?
         {typeof book.rating === 'number' && <Stars rating={book.rating} />}
 
         {book.summary && (
-          <p className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">{book.summary}</p>
+          <p className="font-mono text-sm sm:text-xs leading-relaxed whitespace-pre-wrap break-words">{book.summary}</p>
         )}
 
         {book.whatChangedForMe && (
@@ -56,7 +56,7 @@ export default function BookCard({ book, priority }: { book: BookMeta; priority?
             <p className="font-mono text-[10px] tracking-widest uppercase text-(--muted) mb-1">
               What changed for me
             </p>
-            <p className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">{book.whatChangedForMe}</p>
+            <p className="font-mono text-sm sm:text-xs leading-relaxed whitespace-pre-wrap break-words">{book.whatChangedForMe}</p>
           </div>
         )}
 

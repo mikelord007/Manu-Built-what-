@@ -28,19 +28,19 @@ export default async function HomePage({ year }: { year: 2026 | 2027 }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="w-full max-w-5xl px-4 sm:px-6 pt-16 pb-24">
-        <header className="mb-16 overflow-hidden">
-          <h1 className="font-mono font-black text-center text-5xl sm:text-6xl md:text-7xl tracking-tight leading-none">
+      <div className="w-full max-w-5xl px-5 sm:px-6 pt-20 sm:pt-16 pb-24">
+        <header className="mb-8 sm:mb-16">
+          <h1 className="font-mono font-black sm:text-center text-[clamp(1.75rem,9.5vw,3rem)] sm:text-6xl md:text-7xl tracking-tight leading-none">
             Manu Built What?
           </h1>
-          <p className="font-mono text-xs mt-10 sm:mt-14 tracking-widest uppercase text-(--muted)">{year}</p>
-          <p className="font-mono text-sm leading-7 sm:max-w-[85%] mt-3">
+          <p className="font-mono hidden sm:block text-xs sm:mt-14 tracking-widest uppercase text-(--muted)">{year}</p>
+          <p className="font-mono text-sm leading-6 sm:leading-7 sm:max-w-[85%] mt-5 sm:mt-3">
             Hi, I&apos;m Manu. I lowkey like building stuff &amp; have been doing it before the AI overloads took over.
             <br />
             Check out my projects, I&apos;ll try to keep them updated.
           </p>
-          <div className="flex items-start justify-between mt-8">
-            <div className="flex items-center gap-4">
+          <div className="sm:flex sm:items-start sm:justify-between mt-5 sm:mt-8">
+            <div className="flex items-center sm:gap-4 max-sm:absolute max-sm:top-3 max-sm:left-2 max-sm:[&>a]:grid max-sm:[&>a]:size-11 max-sm:[&>a]:place-items-center">
               <a href="https://x.com/topagentmike007" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X" className="text-(--muted) hover:text-(--fg) transition-colors" data-cuelume-hover="tick" data-cuelume-toggle>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
               </a>
@@ -54,39 +54,39 @@ export default async function HomePage({ year }: { year: 2026 | 2027 }) {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
               </a>
             </div>
-            <div className="flex flex-col items-end gap-2">
+            <nav className="flex flex-wrap justify-between gap-2 sm:flex-col sm:items-end max-sm:[&>a]:flex max-sm:[&>a]:min-h-11 max-sm:[&>a]:items-center max-sm:[&>a]:underline-offset-4">
               <Link
                 href="/goals"
-                className="font-mono text-xs tracking-widest uppercase underline hover:no-underline"
+                className="font-mono text-[13px] sm:text-xs sm:tracking-widest sm:uppercase underline hover:no-underline"
                 data-cuelume-hover="tick"
                 data-cuelume-toggle
               >
-                {`[ ${year} Goals ]`}
+                <span className="sm:hidden">{year} Goals</span><span className="hidden sm:inline">{`[ ${year} Goals ]`}</span>
               </Link>
               <Link
                 href="/books"
-                className="font-mono text-xs tracking-widest uppercase underline hover:no-underline"
+                className="font-mono text-[13px] sm:text-xs sm:tracking-widest sm:uppercase underline hover:no-underline"
                 data-cuelume-hover="tick"
                 data-cuelume-toggle
               >
-                [ Books I&apos;m Reading ]
+                <span className="sm:hidden">Books</span><span className="hidden sm:inline">[ Books I&apos;m Reading ]</span>
               </Link>
               <Link
                 href="/worth-your-time"
-                className="font-mono text-xs tracking-widest uppercase underline hover:no-underline"
+                className="font-mono text-[13px] sm:text-xs sm:tracking-widest sm:uppercase underline hover:no-underline"
                 data-cuelume-hover="tick"
                 data-cuelume-toggle
               >
-                [ Worth Your Time ]
+                <span className="sm:hidden">Worth Your Time</span><span className="hidden sm:inline">[ Worth Your Time ]</span>
               </Link>
-            </div>
+            </nav>
           </div>
         </header>
 
         {projects.length === 0 ? (
           <p className="font-mono text-sm text-(--muted)">nothing yet.</p>
         ) : (
-          <div className="border-t border-(--border) pt-6">
+          <div className="border-t border-(--border) pt-3 sm:pt-6">
             <ProjectsFilter
               projects={projects.map(p => ({
                 ...p,

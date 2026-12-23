@@ -18,15 +18,15 @@ export default function WorthYourTimePage() {
       <div className="w-full max-w-5xl px-4 sm:px-6 pt-16 pb-24">
         <Link
           href="/"
-          className="font-mono text-xs tracking-widest uppercase underline mb-10 block text-(--muted) hover:text-(--fg)"
+          className="font-mono text-xs tracking-widest uppercase underline mb-6 sm:mb-10 block w-fit py-2 text-(--muted) hover:text-(--fg)"
           data-cuelume-hover="tick"
           data-cuelume-toggle
         >
           ← back
         </Link>
 
-        <header className="mb-16">
-          <h1 className="font-mono font-black text-4xl sm:text-5xl tracking-tight leading-none mb-2">
+        <header className="mb-10 sm:mb-16">
+          <h1 className="font-mono font-black text-[clamp(1.75rem,8.5vw,2.25rem)] sm:text-5xl tracking-tight leading-none mb-2">
             Worth Your Time
           </h1>
           <p className="font-mono text-sm text-(--muted)">

@@ -15,13 +15,13 @@ function StatTile({
 }) {
   return (
     <div className="border border-(--border) bg-(--bg) p-4 flex flex-col gap-1">
-      <div className="relative flex items-center gap-1.5">
+      <div className="relative flex min-h-6 items-center gap-1.5">
         <p className="font-mono text-[10px] tracking-widest uppercase text-(--muted)">{label}</p>
         {tooltip && (
           <span className="group">
             <button
               type="button"
-              className="w-3.5 h-3.5 border border-(--border) flex items-center justify-center shrink-0 text-(--muted) hover:text-(--fg) focus-visible:text-(--fg) focus-visible:outline-none"
+              className="size-6 border border-(--border) flex items-center justify-center shrink-0 text-(--muted) hover:text-(--fg) focus-visible:text-(--fg) focus-visible:outline-none"
               aria-label={tooltip}
             >
               <svg width="6" height="6" viewBox="0 0 14 14" aria-hidden="true">
@@ -30,7 +30,7 @@ function StatTile({
             </button>
             <span
               role="tooltip"
-              className="pointer-events-none absolute left-0 top-full mt-2 w-56 max-w-[85vw] border border-(--border) bg-(--bg) text-(--fg) font-mono text-[10px] normal-case tracking-normal leading-snug p-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-opacity z-10"
+              className="pointer-events-none absolute left-0 top-full mt-2 w-56 max-w-[80vw] lg:max-w-full border border-(--border) bg-(--bg) text-(--fg) font-mono text-[10px] normal-case tracking-normal leading-snug p-2 hidden group-hover:block group-focus-within:block z-10"
             >
               {tooltip}
             </span>
@@ -48,10 +48,10 @@ function QuoteTile({ quote }: { quote: FavoriteQuote }) {
   const attribution = [name, quote.book].filter(Boolean).join(', ')
 
   return (
-    <div className="border border-(--border) bg-(--bg) p-4 flex flex-col gap-1" title={quote.text}>
+    <div className="border border-(--border) bg-(--bg) p-4 flex flex-col gap-1 max-lg:col-span-full" title={quote.text}>
       <p className="font-mono text-[10px] tracking-widest uppercase text-(--muted)">Favorite Quote</p>
-      <p className="font-mono italic text-sm leading-snug line-clamp-3">&ldquo;{quote.text}&rdquo;</p>
-      {attribution && <p className="font-mono text-[10px] text-(--muted) truncate">- {attribution}</p>}
+      <p className="font-mono italic text-sm leading-snug lg:line-clamp-3">&ldquo;{quote.text}&rdquo;</p>
+      {attribution && <p className="font-mono text-[10px] text-(--muted) lg:truncate">- {attribution}</p>}
     </div>
   )
 }
@@ -86,17 +86,17 @@ export default function BookStats({
   const hasAnyCompleted = stats.completedCount > 0
 
   return (
-    <section className="mb-16">
+    <section className="mb-10 sm:mb-16">
       <h2 className="font-mono text-xs tracking-widest uppercase text-(--muted) mb-4">
         Reading Stats ({stats.year})
       </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
         <StatTile
-          label="Completed this year"
+          label="Completed"
           value={stats.completedCount}
           tooltip="reading is a new habit, started in 2026. the number's small because it's young, not because I stalled."
         />
-        <StatTile label="Total pages read" value={stats.totalPages.toLocaleString()} />
+        <StatTile label="Pages read" value={stats.totalPages.toLocaleString()} />
         {favoriteQuote && <QuoteTile quote={favoriteQuote} />}
       </div>
       <div className="border border-(--border) bg-(--bg) p-4">

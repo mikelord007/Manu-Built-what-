@@ -13,11 +13,11 @@ export default function LikeRow({ item, priority }: { item: LikeItem; priority?:
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex gap-4 sm:gap-5 py-5 px-2 -mx-2 border-b border-(--border) transition-colors hover:bg-(--card-hover-bg) hover:text-(--card-hover-fg)"
+      className="group flex gap-3 sm:gap-5 py-5 border-b border-(--border) transition-colors hover:bg-(--card-hover-bg) hover:text-(--card-hover-fg)"
       data-cuelume-hover="tick"
       data-cuelume-toggle
     >
-      <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 bg-(--fg) overflow-hidden">
+      <div className="relative w-16 h-16 sm:w-24 sm:h-24 shrink-0 bg-(--fg) overflow-hidden">
         {item.thumbnail ? (
           <Image
             src={item.thumbnail}
@@ -36,14 +36,14 @@ export default function LikeRow({ item, priority }: { item: LikeItem; priority?:
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 min-w-0 justify-center">
-        <div className="flex items-baseline justify-between gap-2">
+        <div className="flex flex-col sm:flex-row items-baseline justify-between gap-2">
           <h2 className="font-mono font-bold text-sm leading-snug">{item.title}</h2>
-          <span className="shrink-0 font-mono text-[10px] font-bold tracking-widest uppercase border border-(--border) px-1.5 py-0.5 text-(--muted) group-hover:text-(--card-hover-fg) group-hover:border-(--card-hover-fg)">
+          <span className="max-sm:order-first shrink-0 font-mono text-[10px] font-bold tracking-widest uppercase border border-(--border) px-1.5 py-0.5 text-(--muted) group-hover:text-(--card-hover-fg) group-hover:border-(--card-hover-fg)">
             {item.type}
           </span>
         </div>
         {item.note && (
-          <p className="font-mono text-xs leading-relaxed text-(--muted) group-hover:text-(--card-hover-fg) group-hover:opacity-70">
+          <p className="font-mono text-[13px] leading-relaxed text-(--muted) group-hover:text-(--card-hover-fg) group-hover:opacity-70">
             {item.note}
           </p>
         )}

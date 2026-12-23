@@ -72,11 +72,11 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
     : goal.target > 0 && goal.progress !== null && goal.progress >= goal.target)
 
   return (
-    <div className="relative border border-(--border) bg-(--bg) p-6 sm:p-8">
+    <div className="relative border border-(--border) bg-(--bg) p-4 min-[375px]:p-5 sm:p-8">
       {completed && <CompletedStamp slug={goal.slug} />}
-      <div className={completed ? 'max-sm:[&>h2]:mt-6 sm:pr-48 lg:pr-56' : undefined}>
+      <div className={completed ? 'max-sm:[&>h2]:mt-9 sm:pr-48 lg:pr-56' : undefined}>
         <p className="font-mono text-xs tracking-widest text-(--muted) mb-2">{number}</p>
-        <h2 className="font-mono font-black text-3xl sm:text-4xl tracking-tight leading-none flex items-center gap-3">
+        <h2 className="font-mono font-black text-2xl min-[375px]:text-3xl sm:text-4xl tracking-tight leading-tight text-balance">
           {goal.title}
           {goal.dataStale && <span className="sr-only">Showing last synced stats</span>}
         </h2>
