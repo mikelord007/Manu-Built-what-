@@ -5,18 +5,22 @@ import { useEffect, useRef, useState } from 'react'
 
 const folder = '/half-marathon-2026'
 const media = [
-  { id: 'strava', alt: 'Manu on the course with his Strava route and time', angle: '-rotate-3', tape: true },
-  { id: 'lights', alt: 'Vidhana Soudha lit up before dawn', angle: 'rotate-3' },
-  { id: 'runners', alt: 'Runners passing Vidhana Soudha under the streetlights', angle: 'rotate-2', tape: true },
-  { id: 'clip-0', alt: 'At the race stage', angle: '-rotate-3', video: true },
-  { id: 'clip-1', alt: 'In the crowd of runners', angle: 'rotate-3', video: true },
-  { id: 'clip-2', alt: 'Along the course in daylight', angle: '-rotate-2', video: true },
+  { id: 'strava', alt: 'Me running with my Strava route and time overlaid', caption: 'put my Strava stats on this one', angle: '-rotate-3', tape: true },
+  { id: 'lights', alt: 'Vidhana Soudha lit up before dawn', caption: 'caught Vidhana Soudha all lit up', angle: 'rotate-3' },
+  { id: 'runners', alt: 'Runners passing Vidhana Soudha under the streetlights', caption: 'snapped this on the run, still dark out', angle: 'rotate-2', tape: true },
+  { id: 'clip-0', alt: 'The warm-up on stage', caption: 'caught a bit of the warm-up', angle: '-rotate-3', video: true },
+  { id: 'clip-1', alt: 'Runners under green lights', caption: 'got a few seconds from the middle of the pack', angle: 'rotate-3', video: true },
+  { id: 'clip-2', alt: 'A panda mascot playing around on the track after the run', caption: 'caught a panda mascot goofing around on the track after the run', angle: '-rotate-2', video: true },
 ]
 
 function RaceCollage() {
   const viewer = useRef<HTMLDialogElement>(null)
   const [selected, setSelected] = useState<number | null>(null)
   const item = selected === null ? null : media[selected]
+
+  function move(step: number) {
+    setSelected(i => i === null ? null : (i + step + media.length) % media.length)
+  }
 
   function print(i: number) {
     const photo = media[i]
@@ -49,21 +53,36 @@ function RaceCollage() {
         </div>
       </div>
       <dialog ref={viewer} aria-label={item?.alt ?? 'Race media'}
-        className="m-auto max-h-[96dvh] max-w-[95vw] bg-black text-white backdrop:bg-black/85"
+        className="m-auto max-h-[96dvh] w-4xl max-w-[95vw] bg-black text-white backdrop:bg-black/85"
+        onKeyDownCapture={event => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+          event.preventDefault()
+          event.stopPropagation()
+          if (event.target instanceof HTMLVideoElement) event.currentTarget.focus()
+          move(event.key === 'ArrowLeft' ? -1 : 1)
+        }}
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}
         onClose={() => setSelected(null)}>
-        <div className="flex items-center justify-between gap-4 px-4 py-3 text-xs">
-          <span>{item?.alt}</span>
+        <div className="flex h-16 items-center justify-between gap-4 px-4 text-xs">
+          <span aria-live="polite">{item?.caption}</span>
           <button type="button" className="shrink-0 cursor-pointer underline" onClick={() => viewer.current?.close()}>Close ×</button>
         </div>
         {item && (item.video ? (
-          <video src={`${folder}/${item.id}.mp4`} poster={`${folder}/${item.id}.webp`} aria-label={item.alt}
-            className="mx-auto max-h-[80dvh] max-w-full" autoPlay playsInline controls />
+          <video key={item.id} src={`${folder}/${item.id}.mp4`} poster={`${folder}/${item.id}.webp`} aria-label={item.alt}
+            className="h-[calc(96dvh-7.5rem)] w-full object-contain" autoPlay playsInline controls />
         ) : (
           <Image src={`${folder}/${item.id}.webp`} alt={item.alt} unoptimized
             width={item.id === 'strava' ? 1240 : 1600} height={item.id === 'strava' ? 1800 : 900}
-            className="mx-auto h-auto max-h-[80dvh] w-auto max-w-full object-contain" />
+            className="h-[calc(96dvh-7.5rem)] w-full object-contain" />
         ))}
+        <div className="flex h-14 items-center justify-center gap-5 text-xs tabular-nums">
+          <button type="button" aria-label="Previous photo or video" onClick={() => move(-1)}
+            className="size-11 cursor-pointer rounded-full border border-white/40 text-xl hover:bg-white/20">←</button>
+          <span>{selected === null ? 0 : selected + 1} / {media.length}</span>
+          <button type="button" aria-label="Next photo or video" onClick={() => move(1)}
+            className="size-11 cursor-pointer rounded-full border border-white/40 text-xl hover:bg-white/20">→</button>
+        </div>
       </dialog>
     </>
   )
