@@ -10,10 +10,17 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  const preview = process.env.NODE_ENV === 'development' && url.searchParams.get('preview') === '2027'
-  if (preview || goalsYear(new Date()) === 2027) {
+  const live = goalsYear(new Date()) === 2027
+  const preview = url.searchParams.get('preview') === '2027'
+  if (preview && live) {
+    url.searchParams.delete('preview')
+    return NextResponse.redirect(url)
+  }
+  if (preview || live) {
     url.pathname = '/goals/2027'
-    return NextResponse.rewrite(url)
+    const response = NextResponse.rewrite(url)
+    if (preview) response.headers.set('X-Robots-Tag', 'noindex')
+    return response
   }
   return NextResponse.next()
 }

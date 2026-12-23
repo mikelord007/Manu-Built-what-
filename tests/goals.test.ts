@@ -22,13 +22,20 @@ test('the new goals start at midnight in India', () => {
   assert.equal(goalsYear(new Date(midnight)), 2027)
 })
 
-test('the public goals URL selects the cached page at midnight and blocks early access', t => {
+test('the 2027 preview retires when the public goals page switches at midnight', t => {
   t.mock.timers.enable({ apis: ['Date'], now: midnight - 1 })
   const request = (path: string) => proxy(new NextRequest('https://example.org' + path))
   assert.equal(request('/goals').headers.get('x-middleware-next'), '1')
   assert.equal(request('/goals/2027').headers.get('location'), 'https://example.org/goals')
+  const preview = request('/goals?preview=2027')
+  assert.equal(preview.headers.get('x-middleware-rewrite'), 'https://example.org/goals/2027?preview=2027')
+  assert.equal(preview.headers.get('x-robots-tag'), 'noindex')
+  assert.equal(request('/goals?preview=2028').headers.get('x-middleware-next'), '1')
   t.mock.timers.tick(1)
   assert.equal(request('/goals').headers.get('x-middleware-rewrite'), 'https://example.org/goals/2027')
+  assert.equal(request('/goals').headers.get('x-robots-tag'), null)
+  assert.equal(request('/goals?preview=2027').headers.get('location'), 'https://example.org/goals')
+  assert.equal(request('/goals?preview=2027&ref=home').headers.get('location'), 'https://example.org/goals?ref=home')
 })
 
 test('December form carries over but yearly mileage and finishes do not', () => {
