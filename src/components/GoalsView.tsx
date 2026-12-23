@@ -13,7 +13,7 @@ export default async function GoalsView({ year, archive = false }: { year: numbe
   return (
     <main className="min-h-screen flex flex-col items-center">
       <div className="w-full max-w-5xl px-4 sm:px-6 pt-16 pb-24">
-        <nav className="flex flex-wrap gap-2 justify-between mb-6 sm:mb-10 [&>a]:py-2 font-mono text-xs tracking-widest uppercase text-(--muted)">
+        <nav className="flex flex-wrap gap-2 justify-between mb-6 sm:mb-10 [&>a]:py-2 max-sm:[&>a]:flex max-sm:[&>a]:min-h-11 max-sm:[&>a]:items-center font-mono text-xs tracking-widest uppercase text-(--muted)">
           <Link href={archive ? '/goals' : '/'} className="underline hover:text-(--fg)" data-cuelume-hover="tick" data-cuelume-toggle>
             &larr; {archive ? 'current goals' : 'back'}
           </Link>

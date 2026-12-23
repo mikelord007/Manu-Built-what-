@@ -105,7 +105,7 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
         {goal.whoop && goal.currentYear && (
           <>
             <WeeklyRunChart weeklyDistanceKm={goal.whoop.weeklyDistanceKm} year={goal.currentYear} />
-            <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-[10px] text-(--muted)">
+            <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-[0.6875rem] text-(--muted)">
               <span>{goal.whoop.streakWeeks} week{goal.whoop.streakWeeks === 1 ? '' : 's'} streak</span>
               <span>{formatNumber(goal.whoop.totalDistanceYearKm)} km {goal.archive ? `in ${goal.currentYear}` : 'this year'}</span>
               {goal.whoop.mostRecentRun && (
@@ -122,7 +122,7 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
             href={goal.externalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-xs underline hover:no-underline w-fit"
+            className="font-mono text-xs underline hover:no-underline w-fit max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
             data-cuelume-hover="tick"
             data-cuelume-toggle
           >
@@ -140,7 +140,7 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
 
         {goal.wins && goal.wins.length > 0 && (
           <div className="flex flex-col gap-2">
-            <p className="font-mono text-[10px] tracking-widest uppercase text-(--muted)">Wins</p>
+            <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-(--muted)">Wins</p>
             {goal.wins.map(win => (
               <div key={win.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs">
                 <span className="font-bold break-words min-w-0 max-w-full">{win.projectTitle}</span>

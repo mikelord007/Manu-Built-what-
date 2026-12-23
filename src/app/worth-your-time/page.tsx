@@ -18,7 +18,7 @@ export default function WorthYourTimePage() {
       <div className="w-full max-w-5xl px-4 sm:px-6 pt-16 pb-24">
         <Link
           href="/"
-          className="font-mono text-xs tracking-widest uppercase underline mb-6 sm:mb-10 block w-fit py-2 text-(--muted) hover:text-(--fg)"
+          className="font-mono text-xs tracking-widest uppercase underline mb-4 sm:mb-10 block w-fit py-2 max-sm:flex max-sm:min-h-11 max-sm:items-center text-(--muted) hover:text-(--fg)"
           data-cuelume-hover="tick"
           data-cuelume-toggle
         >

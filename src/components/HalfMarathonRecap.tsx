@@ -145,7 +145,7 @@ export default function HalfMarathonRecap() {
     <>
       <button type="button" aria-haspopup="dialog" aria-controls="half-marathon-recap"
         onClick={showRecap}
-        className="mt-3 cursor-pointer text-left font-mono text-xs underline underline-offset-2 hover:no-underline"
+        className="mt-3 max-sm:min-h-11 cursor-pointer text-left font-mono text-xs underline underline-offset-2 hover:no-underline"
         data-cuelume-hover="tick" data-cuelume-toggle>
         <strong>Completed</strong> <time dateTime="2026-12-20">Dec 20, 2026</time>
         {' · Times Internet Half Marathon, Bengaluru'}

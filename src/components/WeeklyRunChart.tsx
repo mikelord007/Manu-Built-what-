@@ -10,7 +10,7 @@ export default function WeeklyRunChart({ weeklyDistanceKm, year }: { weeklyDista
 
   return (
     <div>
-      <p className="font-mono text-[10px] tracking-widest uppercase text-(--muted) mb-2">
+      <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-(--muted) mb-2">
         Weekly distance ({year})
       </p>
       <div className="flex items-end gap-[2px] h-16">

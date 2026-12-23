@@ -57,7 +57,7 @@ export default async function HomePage({ year }: { year: 2026 | 2027 }) {
             <nav className="flex flex-wrap justify-between gap-2 sm:flex-col sm:items-end max-sm:[&>a]:flex max-sm:[&>a]:min-h-11 max-sm:[&>a]:items-center max-sm:[&>a]:underline-offset-4">
               <Link
                 href="/goals"
-                className="font-mono text-[13px] sm:text-xs sm:tracking-widest sm:uppercase underline hover:no-underline"
+                className="font-mono text-[0.8125rem] sm:text-xs sm:tracking-widest sm:uppercase underline hover:no-underline"
                 data-cuelume-hover="tick"
                 data-cuelume-toggle
               >
@@ -65,7 +65,7 @@ export default async function HomePage({ year }: { year: 2026 | 2027 }) {
               </Link>
               <Link
                 href="/books"
-                className="font-mono text-[13px] sm:text-xs sm:tracking-widest sm:uppercase underline hover:no-underline"
+                className="font-mono text-[0.8125rem] sm:text-xs sm:tracking-widest sm:uppercase underline hover:no-underline"
                 data-cuelume-hover="tick"
                 data-cuelume-toggle
               >
@@ -73,7 +73,7 @@ export default async function HomePage({ year }: { year: 2026 | 2027 }) {
               </Link>
               <Link
                 href="/worth-your-time"
-                className="font-mono text-[13px] sm:text-xs sm:tracking-widest sm:uppercase underline hover:no-underline"
+                className="font-mono text-[0.8125rem] sm:text-xs sm:tracking-widest sm:uppercase underline hover:no-underline"
                 data-cuelume-hover="tick"
                 data-cuelume-toggle
               >

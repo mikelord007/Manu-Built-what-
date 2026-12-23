@@ -29,7 +29,7 @@ export default function LikeRow({ item, priority }: { item: LikeItem; priority?:
           />
         ) : (
           <div className="w-full h-full bg-(--fg) grid place-items-center">
-            <span className="font-mono text-[8px] tracking-[0.15em] uppercase text-(--bg) opacity-40 text-center px-1">
+            <span className="font-mono text-[0.625rem] tracking-[0.15em] uppercase text-(--bg) opacity-40 text-center px-1">
               No Preview
             </span>
           </div>
@@ -38,12 +38,12 @@ export default function LikeRow({ item, priority }: { item: LikeItem; priority?:
       <div className="flex flex-1 flex-col gap-1 min-w-0 justify-center">
         <div className="flex flex-col sm:flex-row items-baseline justify-between gap-2">
           <h2 className="font-mono font-bold text-sm leading-snug">{item.title}</h2>
-          <span className="max-sm:order-first shrink-0 font-mono text-[10px] font-bold tracking-widest uppercase border border-(--border) px-1.5 py-0.5 text-(--muted) group-hover:text-(--card-hover-fg) group-hover:border-(--card-hover-fg)">
+          <span className="max-sm:order-first shrink-0 font-mono text-[0.6875rem] font-bold tracking-widest uppercase border border-(--border) px-1.5 py-0.5 text-(--muted) group-hover:text-(--card-hover-fg) group-hover:border-(--card-hover-fg)">
             {item.type}
           </span>
         </div>
         {item.note && (
-          <p className="font-mono text-[13px] leading-relaxed text-(--muted) group-hover:text-(--card-hover-fg) group-hover:opacity-70">
+          <p className="font-mono text-[0.8125rem] leading-relaxed text-(--muted) group-hover:text-(--card-hover-fg) group-hover:opacity-70">
             {item.note}
           </p>
         )}
@@ -52,7 +52,7 @@ export default function LikeRow({ item, priority }: { item: LikeItem; priority?:
             {item.author}
           </p>
         )}
-        <p className="ml-auto font-mono text-[10px] text-(--muted) group-hover:text-(--card-hover-fg) group-hover:opacity-50">
+        <p className="ml-auto font-mono text-xs text-(--muted) group-hover:text-(--card-hover-fg) group-hover:opacity-50">
           [ {TYPE_LABEL[item.type]} ↗ ]
         </p>
       </div>

@@ -33,7 +33,7 @@ export default function BookCard({ book, priority }: { book: BookMeta; priority?
           />
         ) : (
           <div className="w-full h-full bg-(--fg) grid place-items-center">
-            <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-(--bg) opacity-40 px-2 text-center">
+            <span className="font-mono text-[0.6875rem] tracking-[0.2em] uppercase text-(--bg) opacity-40 px-2 text-center">
               No Cover
             </span>
           </div>
@@ -53,7 +53,7 @@ export default function BookCard({ book, priority }: { book: BookMeta; priority?
 
         {book.whatChangedForMe && (
           <div className="pt-3 border-t border-(--border-soft)">
-            <p className="font-mono text-[10px] tracking-widest uppercase text-(--muted) mb-1">
+            <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-(--muted) mb-1">
               What changed for me
             </p>
             <p className="font-mono text-sm sm:text-xs leading-relaxed whitespace-pre-wrap break-words">{book.whatChangedForMe}</p>
@@ -61,7 +61,7 @@ export default function BookCard({ book, priority }: { book: BookMeta; priority?
         )}
 
         {book.finishedDate && (
-          <p className="mt-auto ml-auto font-mono text-[10px] text-(--muted)">
+          <p className="mt-auto ml-auto font-mono text-[0.6875rem] text-(--muted)">
             Finished {formatBookDate(book.finishedDate)}
           </p>
         )}

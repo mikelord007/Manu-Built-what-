@@ -39,7 +39,7 @@ export default function ProjectCard({
           />
         ) : (
           <div className="w-full h-full bg-(--fg) grid place-items-center">
-            <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-(--bg) opacity-40">
+            <span className="font-mono text-[0.6875rem] tracking-[0.2em] uppercase text-(--bg) opacity-40">
               No Preview
             </span>
           </div>
@@ -50,12 +50,12 @@ export default function ProjectCard({
           <h2 className="font-mono font-bold text-sm leading-snug">{project.title}</h2>
           <div className="flex shrink-0 gap-1">
             {project.winner && (
-              <span className="font-mono text-[10px] font-bold tracking-widest uppercase border border-(--border) px-1.5 py-0.5 text-(--muted) group-hover:text-(--card-hover-fg) group-hover:border-(--card-hover-fg)">
+              <span className="font-mono text-[0.6875rem] font-bold tracking-widest uppercase border border-(--border) px-1.5 py-0.5 text-(--muted) group-hover:text-(--card-hover-fg) group-hover:border-(--card-hover-fg)">
                 Winner
               </span>
             )}
             {isNew && (
-              <span className="font-mono text-[10px] font-bold tracking-widest uppercase border border-(--border) px-1.5 py-0.5 text-(--muted) group-hover:text-(--card-hover-fg) group-hover:border-(--card-hover-fg)">
+              <span className="font-mono text-[0.6875rem] font-bold tracking-widest uppercase border border-(--border) px-1.5 py-0.5 text-(--muted) group-hover:text-(--card-hover-fg) group-hover:border-(--card-hover-fg)">
                 New
               </span>
             )}
@@ -63,7 +63,7 @@ export default function ProjectCard({
         </div>
         <p className="font-mono text-sm leading-relaxed sm:text-xs text-(--muted-strong) group-hover:text-(--card-hover-fg) group-hover:opacity-70">{project.description}</p>
         {project.date && (
-          <p className="mt-auto ml-auto font-mono text-[10px] text-(--muted) group-hover:text-(--card-hover-fg) group-hover:opacity-50">
+          <p className="mt-auto ml-auto font-mono text-xs text-(--muted) group-hover:text-(--card-hover-fg) group-hover:opacity-50">
             {formatProjectDate(project.date)}
           </p>
         )}

@@ -1,5 +1,40 @@
 @import "tailwindcss";
 
+/*
+ * "Phone layout" is not just narrow viewports. Phones with a small display
+ * size or a zoomed-out browser, and tablets held upright, report 640-1023px
+ * while still being small touch screens; the two-column desktop layout is
+ * cramped and tiny there. So touch devices keep the phone layout until 1024px
+ * and sm:/md: mean "desktop-style layout", not merely "wider than 640px".
+ */
+@custom-variant sm {
+  @media (width >= 40rem) and (not (pointer: coarse)), (width >= 64rem) {
+    @slot;
+  }
+}
+@custom-variant md {
+  @media (width >= 48rem) and (not (pointer: coarse)), (width >= 64rem) {
+    @slot;
+  }
+}
+@custom-variant max-sm {
+  @media (width < 40rem), (pointer: coarse) and (width < 64rem) {
+    @slot;
+  }
+}
+@custom-variant max-md {
+  @media (width < 48rem), (pointer: coarse) and (width < 64rem) {
+    @slot;
+  }
+}
+
+/* Wide touch screens in the phone layout get proportionally larger type. */
+@media (pointer: coarse) and (width >= 40rem) and (width < 64rem) {
+  html {
+    font-size: clamp(1rem, 2.9vw, 1.375rem);
+  }
+}
+
 :root {
   --bg: #ffffff;
   --fg: #000000;
@@ -45,7 +80,7 @@ body {
   color: var(--selection-fg);
 }
 
-@media (width < 40rem) {
+@media (width < 40rem), (pointer: coarse) and (width < 64rem) {
   body, .dark body {
     background-image: radial-gradient(color-mix(in srgb, var(--fg) 12%, transparent) 0.6px, transparent 0.8px);
     background-size: 5px 5px;
