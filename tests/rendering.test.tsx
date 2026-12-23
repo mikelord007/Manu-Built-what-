@@ -57,7 +57,23 @@ test('the 2026 completion messages stay with the archived goals', () => {
   )
   assert.match(render('half-marathon', 2026), /strava.com\/activities\/21404673135/)
   assert.match(render('win-hackathons', 2026), /Build Party was win #3/)
+  assert.match(render('half-marathon', 2026), /aria-label="Completed"/)
+  assert.match(render('win-hackathons', 2026), /aria-label="Completed"/)
   assert.doesNotMatch(render('win-hackathons', 2027), /Completed/)
+})
+
+test('stamps follow actual totals and strictly sub-2:15 half finishes', () => {
+  const stamped = (props: Partial<GoalMeta>) => renderToStaticMarkup(
+    <GoalCard goal={{ ...goal, deadline: '2027-12-31', ...props }} index={0} />
+  ).includes('aria-label="Completed"')
+  for (const target of [3, 5, 7, 1000, 42.195]) {
+    assert.equal(stamped({ target, progress: target - 1 }), false)
+    assert.equal(stamped({ target, progress: target }), true)
+  }
+  const half = { projected: 7900, weekly: [], best: null }
+  for (const best of [null, 8100, 8099]) {
+    assert.equal(stamped({ slug: 'fast-half', target: 135, progress: null, half: { ...half, best } }), best === 8099)
+  }
 })
 
 test('cached weekly pace shows pace, finish and target without a warning icon', () => {

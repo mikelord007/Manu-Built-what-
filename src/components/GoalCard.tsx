@@ -35,19 +35,52 @@ function ProgressBar({
   )
 }
 
+function CompletedStamp({ slug }: { slug: string }) {
+  const ink = `stamp-ink-${slug}`
+  return (
+    <svg
+      role="img"
+      aria-label="Completed"
+      viewBox="0 0 200 54"
+      className="pointer-events-none absolute right-6 top-5 w-28 -rotate-6 text-[#b4332b] dark:text-[#ff8978] sm:right-10 sm:top-12 sm:w-40 lg:w-48"
+    >
+      <defs>
+        <filter id={ink}>
+          <feTurbulence type="fractalNoise" baseFrequency=".46" numOctaves="3" seed="4" />
+          <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 5 -1.35" />
+          <feComposite in="SourceGraphic" operator="in" />
+        </filter>
+      </defs>
+      <g filter={`url(#${ink})`} stroke="currentColor" fill="none">
+        <rect x="3" y="3" width="194" height="48" rx="5" strokeWidth="4" />
+        <rect x="8" y="8" width="184" height="38" rx="2" strokeWidth="1.5" />
+        <text x="100" y="36" textAnchor="middle" fill="currentColor" strokeWidth=".8"
+          fontSize="26" letterSpacing="2" className="font-mono font-black">COMPLETED</text>
+      </g>
+    </svg>
+  )
+}
+
 export default function GoalCard({ goal, index }: { goal: GoalMeta; index: number }) {
   const number = String(index + 1).padStart(2, '0')
+  const race2026 = goal.slug === 'half-marathon' && goal.deadline.startsWith('2026-')
+  const wins2026 = goal.slug === 'win-hackathons' && goal.deadline.startsWith('2026-')
+  // Confirmed results survive missing feeds and the rolling mileage window.
+  const completed = race2026 || wins2026 || (goal.half !== undefined
+    ? goal.half?.best != null && goal.half.best < goal.target * 60
+    : goal.target > 0 && goal.progress !== null && goal.progress >= goal.target)
 
   return (
-    <div className="border border-(--border) bg-(--bg) p-6 sm:p-8">
-      <div>
+    <div className="relative border border-(--border) bg-(--bg) p-6 sm:p-8">
+      {completed && <CompletedStamp slug={goal.slug} />}
+      <div className={completed ? 'max-sm:[&>h2]:mt-6 sm:pr-48 lg:pr-56' : undefined}>
         <p className="font-mono text-xs tracking-widest text-(--muted) mb-2">{number}</p>
         <h2 className="font-mono font-black text-3xl sm:text-4xl tracking-tight leading-none flex items-center gap-3">
           {goal.title}
           {goal.dataStale && <span className="sr-only">Showing last synced stats</span>}
         </h2>
         {goal.why && <p className="font-mono text-sm text-(--muted) mt-2 max-w-lg">{goal.why}</p>}
-        {goal.slug === 'half-marathon' && goal.deadline.startsWith('2026-') && (
+        {race2026 && (
           <p className="font-mono text-xs text-(--fg) mt-3">
             <a
               href="https://www.strava.com/activities/21404673135"
@@ -62,7 +95,7 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
             </a>
           </p>
         )}
-        {goal.slug === 'win-hackathons' && goal.deadline.startsWith('2026-') && (
+        {wins2026 && (
           <p className="font-mono text-xs text-(--fg) mt-3">
             <strong>Completed</strong> {' · Build Party was win #3'}
           </p>
