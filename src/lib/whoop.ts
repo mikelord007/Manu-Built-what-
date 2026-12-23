@@ -41,7 +41,7 @@ async function redisGet(key: string): Promise<string | null> {
   const url = process.env.UPSTASH_REDIS_REST_URL
   const token = process.env.UPSTASH_REDIS_REST_TOKEN
   if (!url || !token) return null
-  const res = await fetch(`${url}/get/${key}`, { headers: { Authorization: `Bearer ${token}` } })
+  const res = await fetch(`${url}/get/${key}`, { cache: 'no-store', headers: { Authorization: `Bearer ${token}` } })
   if (!res.ok) return null
   const data = await res.json()
   return typeof data?.result === 'string' ? data.result : null
@@ -52,6 +52,7 @@ async function redisSet(key: string, value: string): Promise<void> {
   const token = process.env.UPSTASH_REDIS_REST_TOKEN
   if (!url || !token) return
   const res = await fetch(`${url}/set/${key}`, {
+    cache: 'no-store',
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
     body: value,
@@ -143,7 +144,11 @@ function computeWeeklyDistanceKm(runs: WhoopWorkout[], yearStart: number, now: n
 
 export interface HalfStats {
   projected: number | null
-  weekly: { date: string; finish: number | null }[]
+  weekly: {
+    date: string
+    finish: number | null
+    run?: { date: string; km: number; seconds: number }
+  }[]
   best: number | null
 }
 
@@ -169,17 +174,20 @@ function halfStats(workouts: WhoopWorkout[], yearStart: number, now: number): Ha
     const km = distanceKm(run)
     const start = Date.parse(run.start)
     const end = Date.parse(run.end ?? '')
-    if (!(km >= 5 && start < end && end <= now)) continue
+    if (!(Number.isFinite(km) && km >= 5 && start < end && end <= now)) continue
     const seconds = (end - start) / 1000
     if (start >= yearStart && km >= HALF_KM) {
       best = Math.min(best ?? Infinity, seconds)
     }
     if (now - start > HISTORY_MS || km > 22) continue
     const finish = seconds * (HALF_KM / km) ** 1.06
+    const date = new Date(start).toLocaleDateString('sv-SE', { timeZone: 'Asia/Kolkata' })
     // Reconstruct the estimate available at each date, excluding later runs.
     samples.forEach((time, i) => {
-      if (end <= time && time - start <= FOUR_WEEKS_MS) {
-        weekly[i].finish = Math.min(weekly[i].finish ?? Infinity, finish)
+      const point = weekly[i]
+      if (end <= time && time - start <= FOUR_WEEKS_MS && finish < (point.finish ?? Infinity)) {
+        point.finish = finish
+        point.run = { date, km, seconds }
       }
     })
   }
@@ -228,6 +236,7 @@ async function fetchAllWorkouts(accessToken: string, after: number, until: numbe
     })
     const res = await fetch(`https://api.prod.whoop.com/developer/v2/activity/workout?${params}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
+      cache: 'no-store',
     })
     // Do not publish or cache partial history: it undercounts weekly totals and streaks.
     if (!res.ok) throw new Error(`WHOOP workout page failed (HTTP ${res.status})`)
@@ -254,6 +263,7 @@ async function refreshAccessToken(): Promise<string | null> {
   if (!refreshToken) return null
 
   const tokenRes = await fetch('https://api.prod.whoop.com/oauth/oauth2/token', {
+    cache: 'no-store',
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -279,11 +289,10 @@ async function refreshAccessToken(): Promise<string | null> {
 }
 
 // A request for the archive can overlap a request for the active year.
-// Share one token rotation so the second read doesn't invalidate the first.
+// Share an in-flight rotation, but don't persist access tokens in the Next
+// cache. A later refresh (including another deployment) can invalidate them.
 let pendingToken: Promise<string | null> | undefined
 async function getAccessToken() {
-  'use cache'
-  cacheLife({ stale: 0, revalidate: 600, expire: 900 })
   pendingToken ??= refreshAccessToken().finally(() => { pendingToken = undefined })
   return pendingToken
 }
@@ -309,11 +318,11 @@ async function fetchLive(year: number): Promise<WhoopRunStats | null> {
 export async function fetchWhoopRunStats(year: number): Promise<WhoopResult> {
   // Prerender next year using current form without counting this year's miles.
   if (Date.now() < yearStartMs(year)) {
-    const saved = await getLastGoodStats(year - 1).catch(() => null)
-    const previous = saved?.half.weekly.length ? saved : (await cachedRunStats(year - 1)).stats
+    // Share the active year's hourly refresh and its last-good Redis fallback.
+    const { stats: previous, stale } = await cachedRunStats(year - 1)
     const stats = computeRunStats([], year, Date.now())
     if (previous) stats.half = { ...previous.half, best: null }
-    return { stats, stale: true }
+    return { stats, stale }
   }
   return cachedRunStats(year)
 }

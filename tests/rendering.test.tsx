@@ -55,7 +55,10 @@ test('the 2026 completion messages stay with the archived goals', () => {
   const render = (slug: string, year: number) => renderToStaticMarkup(
     <GoalCard goal={{ ...goal, slug, deadline: `${year}-12-31` }} index={0} />
   )
-  assert.match(render('half-marathon', 2026), /strava.com\/activities\/21404673135/)
+  const race = render('half-marathon', 2026)
+  assert.match(race, /<button[^>]*aria-haspopup="dialog"[^>]*>[\s\S]*?Completed[\s\S]*?<\/button>/)
+  assert.match(race, /<dialog[^>]*id="half-marathon-recap"[\s\S]*?strava.com\/activities\/21404673135[\s\S]*?<\/dialog>/)
+  assert.doesNotMatch(render('fast-half', 2027), /half-marathon-recap/)
   assert.match(render('win-hackathons', 2026), /Build Party was win #3/)
   assert.match(render('half-marathon', 2026), /aria-label="Completed"/)
   assert.match(render('win-hackathons', 2026), /aria-label="Completed"/)

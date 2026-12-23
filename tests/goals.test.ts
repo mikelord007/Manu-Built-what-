@@ -25,13 +25,18 @@ test('the new goals start at midnight in India', () => {
 test('the 2027 preview retires when the public goals page switches at midnight', t => {
   t.mock.timers.enable({ apis: ['Date'], now: midnight - 1 })
   const request = (path: string) => proxy(new NextRequest('https://example.org' + path))
+  assert.equal(request('/').headers.get('x-middleware-next'), '1')
+  assert.equal(request('/home-2027').headers.get('location'), 'https://example.org/')
   assert.equal(request('/goals').headers.get('x-middleware-next'), '1')
+  assert.equal(request('/goals?recap=half-marathon').headers.get('x-middleware-next'), '1')
   assert.equal(request('/goals/2027').headers.get('location'), 'https://example.org/goals')
   const preview = request('/goals?preview=2027')
   assert.equal(preview.headers.get('x-middleware-rewrite'), 'https://example.org/goals/2027?preview=2027')
   assert.equal(preview.headers.get('x-robots-tag'), 'noindex')
   assert.equal(request('/goals?preview=2028').headers.get('x-middleware-next'), '1')
   t.mock.timers.tick(1)
+  assert.equal(request('/goals?recap=half-marathon').headers.get('location'), 'https://example.org/goals/2026?recap=half-marathon')
+  assert.equal(request('/').headers.get('x-middleware-rewrite'), 'https://example.org/home-2027')
   assert.equal(request('/goals').headers.get('x-middleware-rewrite'), 'https://example.org/goals/2027')
   assert.equal(request('/goals').headers.get('x-robots-tag'), null)
   assert.equal(request('/goals?preview=2027').headers.get('location'), 'https://example.org/goals')
@@ -62,6 +67,14 @@ test('faster 10K improves estimated pace without claiming a finish', () => {
   assert.equal(half.weekly[11].date, '2027-02-01')
   assert.equal(half.best, null)
   assert.equal(duration(Math.floor(135 * 60 / HALF_KM)), '6:23')
+})
+
+test('each point records the best eligible run and drops it after 28 days', () => {
+  const runs = [run(midnight, 55), run(midnight + 20 * day, 65)]
+  const { half } = computeRunStats(runs, 2027, midnight + 29 * day)
+  assert.deepEqual(half.weekly[10].run, { date: '2027-01-01', km: 10, seconds: 3300 })
+  assert.deepEqual(half.weekly[11].run, { date: '2027-01-21', km: 10, seconds: 3900 })
+  assert.equal(half.weekly[6].run, undefined)
 })
 
 test('no projection for old, short, untimed or invalid runs', () => {

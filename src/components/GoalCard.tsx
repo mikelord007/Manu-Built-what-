@@ -1,4 +1,5 @@
 import HalfPace from './HalfPace'
+import HalfMarathonRecap from './HalfMarathonRecap'
 import type { GoalMeta } from '@/lib/goals'
 import WeeklyRunChart from './WeeklyRunChart'
 import { formatCalendarDate } from '@/lib/calendar'
@@ -80,21 +81,7 @@ export default function GoalCard({ goal, index }: { goal: GoalMeta; index: numbe
           {goal.dataStale && <span className="sr-only">Showing last synced stats</span>}
         </h2>
         {goal.why && <p className="font-mono text-sm text-(--muted) mt-2 max-w-lg">{goal.why}</p>}
-        {race2026 && (
-          <p className="font-mono text-xs text-(--fg) mt-3">
-            <a
-              href="https://www.strava.com/activities/21404673135"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:no-underline"
-              data-cuelume-hover="tick"
-              data-cuelume-toggle
-            >
-              <strong>Completed</strong> <time dateTime="2026-12-20">Dec 20, 2026</time>
-              {' · Times Internet Half Marathon, Bengaluru'}
-            </a>
-          </p>
-        )}
+        {race2026 && <HalfMarathonRecap />}
         {wins2026 && (
           <p className="font-mono text-xs text-(--fg) mt-3">
             <strong>Completed</strong> {' · Build Party was win #3'}
