@@ -64,7 +64,7 @@ export default function NotFound() {
           <TerrainBackground className="absolute inset-0" />
           <div className="absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 border border-(--border) bg-(--bg) px-6 py-3 text-center">
             <p className="font-mono font-bold text-sm tracking-widest">404</p>
-            <p className="font-mono text-[10px] tracking-widest uppercase text-(--muted)">Unknown Route</p>
+            <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-(--muted)">Unknown Route</p>
           </div>
         </div>
 

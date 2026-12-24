@@ -136,7 +136,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <article className="min-w-0 wrap-anywhere w-full max-w-3xl mx-auto xl:col-start-2">
             <Link
               href="/"
-              className="font-mono text-xs tracking-widest uppercase underline mb-10 block text-(--muted) hover:text-(--fg)"
+              className="font-mono text-xs tracking-widest uppercase underline mb-10 max-sm:mb-6 block w-fit max-sm:flex max-sm:min-h-11 max-sm:items-center text-(--muted) hover:text-(--fg)"
               data-cuelume-hover="tick"
               data-cuelume-toggle
             >
@@ -186,13 +186,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             )}
 
             {(project.liveUrl || project.githubUrl) && (
-              <div className="flex flex-wrap gap-6 border-t border-b border-(--border) py-4 mb-10">
+              <div className="flex flex-wrap gap-x-6 gap-y-1 border-t border-b border-(--border) py-4 max-sm:py-1 mb-10">
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-sm underline hover:no-underline"
+                    className="font-mono text-sm underline hover:no-underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
                     data-cuelume-hover="tick"
                     data-cuelume-toggle
                   >
@@ -204,7 +204,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-sm underline hover:no-underline"
+                    className="font-mono text-sm underline hover:no-underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
                     data-cuelume-hover="tick"
                     data-cuelume-toggle
                   >

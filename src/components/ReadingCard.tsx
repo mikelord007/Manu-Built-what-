@@ -20,7 +20,7 @@ export default function ReadingCard({ book, priority }: { book: BookMeta; priori
           />
         ) : (
           <div className="w-full h-full bg-(--fg) grid place-items-center">
-            <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-(--bg) opacity-40 px-2 text-center">
+            <span className="font-mono text-[0.6875rem] tracking-[0.2em] uppercase text-(--bg) opacity-40 px-2 text-center">
               No Cover
             </span>
           </div>
@@ -30,7 +30,7 @@ export default function ReadingCard({ book, priority }: { book: BookMeta; priori
         <h3 className="font-mono font-bold text-sm leading-snug">{book.title}</h3>
         <p className="font-mono text-xs text-(--muted)">{book.author}</p>
         {book.startedDate && (
-          <p className="mt-auto font-mono text-[10px] text-(--muted)">
+          <p className="mt-auto font-mono text-[0.6875rem] text-(--muted)">
             Started {formatBookDate(book.startedDate)}
           </p>
         )}

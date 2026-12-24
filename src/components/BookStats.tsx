@@ -16,7 +16,7 @@ function StatTile({
   return (
     <div className="border border-(--border) bg-(--bg) p-4 flex flex-col gap-1">
       <div className="relative flex min-h-6 items-center gap-1.5">
-        <p className="font-mono text-[10px] tracking-widest uppercase text-(--muted)">{label}</p>
+        <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-(--muted)">{label}</p>
         {tooltip && (
           <span className="group">
             <button
@@ -30,7 +30,7 @@ function StatTile({
             </button>
             <span
               role="tooltip"
-              className="pointer-events-none absolute left-0 top-full mt-2 w-56 max-w-[80vw] lg:max-w-full border border-(--border) bg-(--bg) text-(--fg) font-mono text-[10px] normal-case tracking-normal leading-snug p-2 hidden group-hover:block group-focus-within:block z-10"
+              className="pointer-events-none absolute left-0 top-full mt-2 w-56 max-w-[80vw] lg:max-w-full border border-(--border) bg-(--bg) text-(--fg) font-mono text-[0.6875rem] normal-case tracking-normal leading-snug p-2 hidden group-hover:block group-focus-within:block z-10"
             >
               {tooltip}
             </span>
@@ -38,7 +38,7 @@ function StatTile({
         )}
       </div>
       <p className="font-mono font-black text-3xl leading-none">{value}</p>
-      {note && <p className="font-mono text-[10px] text-(--muted)">{note}</p>}
+      {note && <p className="font-mono text-[0.6875rem] text-(--muted)">{note}</p>}
     </div>
   )
 }
@@ -49,9 +49,9 @@ function QuoteTile({ quote }: { quote: FavoriteQuote }) {
 
   return (
     <div className="border border-(--border) bg-(--bg) p-4 flex flex-col gap-1 max-lg:col-span-full" title={quote.text}>
-      <p className="font-mono text-[10px] tracking-widest uppercase text-(--muted)">Favorite Quote</p>
+      <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-(--muted)">Favorite Quote</p>
       <p className="font-mono italic text-sm leading-snug lg:line-clamp-3">&ldquo;{quote.text}&rdquo;</p>
-      {attribution && <p className="font-mono text-[10px] text-(--muted) lg:truncate">- {attribution}</p>}
+      {attribution && <p className="font-mono text-[0.6875rem] text-(--muted) lg:truncate">- {attribution}</p>}
     </div>
   )
 }
@@ -69,7 +69,7 @@ function MonthBars({ data }: { data: number[] }) {
               title={`${count} book${count === 1 ? '' : 's'}`}
             />
           </div>
-          <span className="font-mono text-[9px] text-(--muted)">{MONTH_LABELS[i]}</span>
+          <span className="font-mono text-[0.625rem] text-(--muted)">{MONTH_LABELS[i]}</span>
         </div>
       ))}
     </div>
@@ -100,12 +100,12 @@ export default function BookStats({
         {favoriteQuote && <QuoteTile quote={favoriteQuote} />}
       </div>
       <div className="border border-(--border) bg-(--bg) p-4">
-        <p className="font-mono text-[10px] tracking-widest uppercase text-(--muted) mb-3">
+        <p className="font-mono text-[0.6875rem] tracking-widest uppercase text-(--muted) mb-3">
           Books per month
         </p>
         <MonthBars data={stats.booksPerMonth} />
         {!hasAnyCompleted && (
-          <p className="font-mono text-[10px] text-(--muted) mt-3">
+          <p className="font-mono text-[0.6875rem] text-(--muted) mt-3">
             nothing finished yet this year, first one&apos;s in progress
           </p>
         )}

@@ -40,7 +40,7 @@ export default function HalfPace({ half, target }: { half: HalfStats; target: nu
       </div>
       {paces.length > 0 && (
         <figure className="mt-7">
-          <figcaption className="flex flex-wrap justify-between gap-1 text-[11px]">
+          <figcaption className="flex flex-wrap justify-between gap-1 text-xs">
             <span>Weekly projection · min/km</span>
             <span>↑ Faster</span>
           </figcaption>
@@ -48,11 +48,11 @@ export default function HalfPace({ half, target }: { half: HalfStats; target: nu
             onMouseLeave={() => select(null)} onBlur={() => select(null)}>
             {ticks.map(tick => (
               <div key={tick} className="absolute inset-x-0 border-t border-(--border-soft)" style={{ top: `${y(tick)}%` }}>
-                <span className="absolute right-full mr-2 -translate-y-1/2 text-[10px]">{duration(tick)}</span>
+                <span className="absolute right-full mr-2 -translate-y-1/2 text-[0.6875rem]">{duration(tick)}</span>
               </div>
             ))}
             <div className="absolute inset-x-0 border-t border-dashed border-current text-emerald-700 dark:text-emerald-400" style={{ top: `${y(targetPace)}%` }}>
-              <span className="absolute right-0 -translate-y-1/2 bg-(--bg) pl-2 text-[11px] font-bold">Target {duration(targetPace)}</span>
+              <span className="absolute right-0 -translate-y-1/2 bg-(--bg) pl-2 text-xs font-bold">Target {duration(targetPace)}</span>
             </div>
             <svg aria-hidden="true" className="absolute inset-0 h-full w-full overflow-visible text-(--fg)" viewBox="0 0 100 100" preserveAspectRatio="none">
               <path d={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
@@ -70,13 +70,13 @@ export default function HalfPace({ half, target }: { half: HalfStats; target: nu
                       style={{ top: `${y(finish / HALF_KM)}%` }} />
                   )}
                   {(i === 0 || i === weeks.length - 1 || (i + 1) % 4 === 0) && (
-                    <span className={`absolute top-full mt-2 whitespace-nowrap text-[10px] ${i === 0 ? 'left-0' : i === weeks.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}>{dateLabel(date)}</span>
+                    <span className={`absolute top-full mt-2 whitespace-nowrap text-[0.6875rem] ${i === 0 ? 'left-0' : i === weeks.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}>{dateLabel(date)}</span>
                   )}
                 </button>
               ))}
             </div>
           </div>
-          <div className="flex flex-wrap items-baseline justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
             <span className="font-bold text-(--fg)">{dateLabel(active.date)} · {finish === null ? 'No estimate' : duration(finish / HALF_KM) + '/km'}</span>
             {active.run && <span>WHOOP · {dateLabel(active.run.date)} · {active.run.km.toFixed(2)} km in {duration(active.run.seconds)}</span>}
           </div>
